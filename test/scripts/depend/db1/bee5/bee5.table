@@ -1,0 +1,14 @@
+FILE = TABLE
+PRODUCT = bee5
+
+GROUP:
+
+FLAVOR = NULL
+QUALIFIERS = ""
+
+
+
+COMMON:
+
+
+END:

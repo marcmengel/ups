@@ -1,5 +1,5 @@
 FILE = TABLE
-PRODUCT = bee3
+PRODUCT = bee1
 
 GROUP:
 
@@ -7,4 +7,9 @@ FLAVOR = NULL
 
 
 COMMON:
+
+
+setupRequired("bee5 v1_0")
 END:
+
+

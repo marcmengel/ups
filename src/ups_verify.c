@@ -47,10 +47,10 @@ extern t_cmd_map g_cmd_maps[];
  */
 
 #define VERIFY_INST_PARAMS  \
-      const t_upstyp_instance *a_inst,                  \
+      const t_upstyp_instance *const a_inst,            \
       const t_upstyp_db * const a_db,                   \
       const t_upstyp_matched_instance * const a_minst,  \
-      const t_upsugo_command * a_command_line,          \
+      const t_upsugo_command * const a_command_line,    \
       const char * const a_product_name
 
 static void ups_verify_version_instance(VERIFY_INST_PARAMS);

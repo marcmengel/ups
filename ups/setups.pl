@@ -78,14 +78,19 @@ EOF
 }
 
 sub use_perl {
-    my ($v) = $_[0];
+    my ($v, $rest) = @_;
+    use_prod( "perl", $v, "SETUP_PERL");
+}
+
+sub use_prod {
+    my ($p, $v, $var) = @_;
     if ( $v eq "" ) {
 	$vm = '.*';
     } else {
 	$vm = $v;
     }
-    if ( ! defined($::ENV{SETUP_PERL}) || $::ENV{SETUP_PERL} !~ m/perl $vm / ) {
-	setup("perl $v");
+    if ( ! defined($::ENV{$var}) || $::ENV{$var} !~ m/$p $vm / ) {
+	setup("$p $v");
 	exec "$::ENV{PERL_DIR}/bin/perl", "-wS", $::0, @::ARGV;
 	die( "cannot exec $::ENV{PERL_DIR}/bin/perl" );
     }

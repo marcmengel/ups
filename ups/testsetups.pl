@@ -1,8 +1,6 @@
 #!/usr/bin/env perl
 
-# require "/usr/local/etc/setups.pl";
-
-require "/tmp/ups/etc/setups.pl";
+require "/usr/local/etc/setups.pl";
 
 ups::use_perl("v5_006_1a");
 

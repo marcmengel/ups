@@ -27,7 +27,6 @@ QUALIFIERS = "nodbg:opt"
   TABLE_FILE = v2_0.table
 
 FLAVOR = IRIX+6.2
-FLAVOR = IRIX+6.2
 QUALIFIERS = ""
   DECLARED = 1-1-98
   DECLARER = jetson

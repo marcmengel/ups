@@ -1,7 +1,6 @@
 FILE = TABLE
 PRODUCT = rover
 
-VERSION = v2_0
 GROUP:
 
 FLAVOR = NULL

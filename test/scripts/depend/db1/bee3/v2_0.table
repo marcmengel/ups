@@ -1,15 +1,15 @@
 FILE = TABLE
-PRODUCT = bee1
+PRODUCT = bee3
 
 GROUP:
 
 FLAVOR = NULL
-
+QUALIFIERS =""
 
 COMMON:
 
+ACTION=setupRequired("bee5 v1_0", no_ups_env)
 
-setupRequired("bee5 v1_0")
 END:
 
 

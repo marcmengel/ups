@@ -23,6 +23,7 @@
 
 /* standard include files */
 #include <stdlib.h>
+#include <string.h>                       /* for memset */
 
 /* ups specific include files */
 #include "../inc/ups_types.h"

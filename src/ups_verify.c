@@ -60,7 +60,7 @@ static void ups_verify_generic_instance(VERIFY_INST_PARAMS);
 /*
  * Definition of global variables.
  */
-static char g_dollarsign = "$";
+static char *g_dollarsign = "$";
 #define VERIFY_DIR_SPEC(dir)   \
     if (dir) {                                                              \
       char *trans_dir;                                                      \
@@ -114,7 +114,7 @@ static char g_dollarsign = "$";
  */
 void ups_verify_dbconfig(const t_upstyp_db * const a_db,
 			 const t_upstyp_matched_instance * const a_minst,
-			 const t_upsugo_command * a_command_line)
+			 const t_upsugo_command * const a_command_line)
 {
   /* verify that each keyword whose value points to a directory, points to a
      valid directory spec */
@@ -160,7 +160,7 @@ void ups_verify_dbconfig(const t_upstyp_db * const a_db,
  */
 void ups_verify_matched_instance(const t_upstyp_db * const a_db,
 			      const t_upstyp_matched_instance * const a_minst,
-			      const t_upsugo_command * a_command_line,
+			      const t_upsugo_command * const a_command_line,
 			      const char * const a_product_name)
 {
   if (a_minst) {

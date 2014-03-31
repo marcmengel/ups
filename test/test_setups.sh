@@ -52,6 +52,19 @@ test_empty_sh() {
 EOF
 }
 
+test_empty_zsh() {
+   ups list -aK+ ups
+   #ups declare ups devel -2 -c
+   ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
+   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/zsh << EOF
+       printenv
+       set -x
+       . $workdir/setups.sh
+       ups list -aK+ ups
+       [  \`ups list -aK+ ups | wc -l\` = 1  ]
+EOF
+}
+
 test_empty_csh() {
    #ups declare -c ups devel -2 || true
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
@@ -108,6 +121,21 @@ test_triple_csh() {
 EOF
 }
 
+test_triple_zsh() {
+   ups list -aK+ ups
+   #ups declare -c ups devel -2 || true
+   ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
+   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/zsh << EOF
+       printenv
+       set -x
+       . $workdir/setups.sh
+       . $workdir/setups.sh
+       . $workdir/setups.sh
+       printenv
+       ups list -aK+ ups
+       [  \`ups list -aK+ ups | wc -l\` = 1  ]
+EOF
+}
 
 test_quiet_sh() {
    ups list -aK+ ups
@@ -136,6 +164,46 @@ EOF
    [ `wc -c < /tmp/out$$` = 0 ]
 }
 
+test_local_PRODUCTS_sh() {
+   ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
+   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/sh << EOF
+       printenv
+       set -x
+       # NOTE: NOT exported...
+       PRODUCTS=/some/place  
+       . $workdir/setups.sh
+       ups list -aK+ ups
+       [  \`ups list -aK+ ups | wc -l\` = 1  ]
+EOF
+}
+
+test_local_PRODUCTS_csh() {
+   #ups declare -c ups devel -2 || true
+   ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
+   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/csh -f << EOF
+       printenv
+       set echo
+       # NOTE: NOT setenv
+       set PRODUCTS=/some/place
+       source  $workdir/setups.csh
+       ups list -aK+ ups
+       [  \`ups list -aK+ ups | wc -l\` = 1  ]
+EOF
+}
+
+test_afs_products_sh() {
+   ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
+   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/sh << EOF
+       printenv
+       set -x
+       # NOTE: NOT exported...
+       export PRODUCTS=/afs/fnal.gov/ups/db
+       . $workdir/setups.sh
+       ups list -aK+ ups
+       [  \`ups list -aK+ ups | wc -l\` -gt 10  ]
+EOF
+}
+
 testsuite setups_suite \
         -s setup_test_db \
 	-t teardown_test_db \
@@ -143,10 +211,15 @@ testsuite setups_suite \
 	test_current	\
 	test_empty_sh	\
 	test_empty_csh  \
+	test_empty_zsh  \
         test_triple_sh  \
         test_triple_csh \
+        test_triple_zsh \
         test_quiet_sh   \
-        test_quiet_csh 
+        test_quiet_csh  \
+        test_local_PRODUCTS_sh \
+        test_local_PRODUCTS_sh \
+        test_afs_products_sh
 
-setups_suite "$@"
+setups_suite -v "$@"
 

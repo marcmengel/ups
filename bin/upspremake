@@ -34,7 +34,7 @@ old_libs=""             # Libs need for old compatability programs
 #------------------------------------------------------------------------
 arch=`uname -s`
 if [ $arch = SunOS ]; then
-	ccenv="ACC"
+	ccenv="gcc"
 elif [ $arch = IRIX -o $arch = IRIX64 ]; then
 	if [ "$arch" = "IRIX64" ]; then
 	    ccenv=IRIX6

@@ -13,6 +13,7 @@
 # shell (or env) variable. I.e.:
 #    set prod_db=/some/path; source /some/path/this_file
 # or  prod_db=/some/path; . /some/path/this_file
+# or  prod_db=some/rel/path; . $prod_db/setup    # assuming "this_file" is "setup"
 
 test $?shell = 1 && set ss=csh || ss=sh
 #echo Shell type is $ss.

@@ -90,9 +90,12 @@ test -n "$ver" -a -z "$prddir" -a -f $db/ups/$ver.version \
 # NOTE: PROD_DIR (in .version file) may/should already have flv. CYGWIN test -x .../bin/ups does not work b/c the file is ups.exe (cygwin /bin/ls is smart).
 tnotnull prddir && nullout /bin/ls $prddir/bin/ups      && set_ exe=$prddir/bin/ups      || set_ exe=
 tnotnull prddir && test -z "$exe"  && nullout /bin/ls $prddir/$flv/bin/ups && set_ exe=$prddir/$flv/bin/ups
+
+# from a page from Marc's playbook:
 setenv pdp $pdp; setenv db $db  # export these for the following command substitutions
 test -z "$exe"  && set_ ups_exe_l="`sh -c '/bin/ls -t $pdp/ups/*/bin/ups $pdp/ups/*/*/bin/ups 2>/dev/null'`" && set_ ups_exe_l="`echo $ups_exe_l`"
 test -z "$exe"  && set_ exe=`/bin/sh -c 'for ff in '"$ups_exe_l"';do $ff list -z$db -Kversion ups  >/dev/null 2>&1 && echo $ff && break;done'`
+
 test -z "$exe"  && set_ exe=`which ups`
 test -z "$exe"  && echo "ERROR: did not find ups binary" || vecho_ "using ups exe $exe"
 tnotnull PRODUCTS && set_ products=$PRODUCTS || set_ products=$db; expr ":${products}:" : ".*:${db}:" >/dev/null || set_ products=${db}:$products

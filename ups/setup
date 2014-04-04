@@ -93,7 +93,7 @@ tnotnull prddir && test -z "$exe"  && nullout /bin/ls $prddir/$flv/bin/ups && se
 
 # from a page from Marc's playbook:
 setenv pdp $pdp; setenv db $db  # export these for the following command substitutions
-test -z "$exe"  && set_ ups_exe_l="`sh -c '/bin/ls -t $pdp/ups/*/bin/ups $pdp/ups/*/*/bin/ups 2>/dev/null'`" && set_ ups_exe_l="`echo $ups_exe_l`"
+test -z "$exe"  && set_ ups_exe_l="`sh -c '/bin/ls -t $pdp/ups/*/bin/ups $pdp/ups/*/*/bin/ups 2>/dev/null' | tr '\n' ' '`"
 test -z "$exe"  && set_ exe=`/bin/sh -c 'for ff in '"$ups_exe_l"';do $ff list -z$db -Kversion ups  >/dev/null 2>&1 && echo $ff && break;done'`
 
 test -z "$exe"  && set_ exe=`which ups`

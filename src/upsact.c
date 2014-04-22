@@ -742,6 +742,12 @@ t_upslst_item *upsact_get_cmd( t_upsugo_command * const ugo_cmd,
     return 0;
   }
 
+  if (mat_prod && mat_prod->db_info && mat_prod->db_info && mat_prod->db_info->config &&
+      mat_prod->db_info->config->strict_deps && mat_prod->db_info->config->strict_deps[0] == '1') {
+          g_ugo_cmd->ugo_B = 1;
+          P_VERB_s( 3, "Turning on -B because of strict_deps" );
+  }
+
   if (g_ugo_cmd->ugo_B && check_setup_match_clash( mat_prod )) {
      return 0;
   }

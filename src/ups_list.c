@@ -123,6 +123,8 @@ static int g_MATCH_DONE = 0;
   FromConfig(catman_target_dir,"Catman_Target_dir")               \
   FromConfig(html_target_dir,"Html_Target_dir")                   \
   FromConfig(info_target_dir,"Info_Target_dir")                   \
+  FromConfig(version_subdir,"Version_subdir")                     \
+  FromConfig(strict_deps,"Strict_deps")                           \
 }
 
 #define FromAny(ELEMENT) \

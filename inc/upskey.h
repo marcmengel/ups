@@ -86,6 +86,7 @@ enum e_upskey_key {
   e_key_upd_usercode_dir,
   e_key_setups_dir,
   e_key_version_subdir,
+  e_key_strict_deps,
   
   /* it's importend that the keys below are not part of
      any ups product or instance or like */

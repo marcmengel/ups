@@ -92,7 +92,7 @@ static char *g_file_ext[e_MAX_SHELL] = {"sh", "csh"};
 #define MANPAGES "man"
 #define DROPIT upsact_dropit_buf
 
-char upsact_dropit_buf[2048] = "$UPS_DIR/bin/dropit -e";
+char upsact_dropit_buf[2048] = "$UPS_DIR/bin/dropit -e -n '' ";
 
 /*
  * Private types

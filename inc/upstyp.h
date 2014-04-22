@@ -60,6 +60,7 @@ typedef struct upstyp_config {
   char             *upd_usercode_dir;
   char             *setups_dir;
   char             *version_subdir;
+  char		   *strict_deps;
 } t_upstyp_config;
 
 /* database information.  this includes the name (location) of the database

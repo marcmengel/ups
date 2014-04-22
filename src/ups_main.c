@@ -107,7 +107,7 @@ int main(int argc, char *argv[])
 
   UPS_DIR = getenv("UPS_DIR");
   if ( UPS_DIR ) {
-      snprintf(upsact_dropit_buf, 2048, "%s/bin/dropit -e", UPS_DIR);
+      snprintf(upsact_dropit_buf, 2048, "%s/bin/dropit -e -n '' ", UPS_DIR);
   }
 
   if (argv[1] && (0 == strcmp(argv[1],"active")) && (!argv[2] || 0 != strcmp(argv[2],"-?"))) {

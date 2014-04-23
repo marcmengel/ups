@@ -205,6 +205,7 @@ t_upslst_item *ups_declare( t_upsugo_command * const uc ,
   int save_M=uc->ugo_M;
   int save_U=uc->ugo_U;
   int save_r=uc->ugo_r;
+  int len;
   the_flavor=0;
   the_qualifiers=0;
   the_chain=0;
@@ -312,6 +313,22 @@ t_upslst_item *ups_declare( t_upsugo_command * const uc ,
         db_info->config = p->config;
       }
    } 
+
+   /* if the prodcut directory matches the product prefix for this
+    * database, trim it off
+    */
+
+   if (db_info->config && db_info->config->prod_dir_prefix && save_prod_dir ) {
+
+       len = strlen(db_info->config->prod_dir_prefix);
+       if (db_info->config->prod_dir_prefix[len-1] == '/') {
+          len = len - 1;
+       }
+       if (0 == strncmp(save_prod_dir, db_info->config->prod_dir_prefix, len) && save_prod_dir[len] == '/') {
+           /* move past prefix and slash */
+           save_prod_dir += len + 1;
+       }
+   }
 
    if (db_info && db_info->config && 
       db_info->config->version_subdir &&  

@@ -26,9 +26,7 @@ echo $?argv | grep argv > /dev/null && \
 s_setenv SETUPS_SAVE  nosuch
 
 # zsh SH_WORD_SPLIT is evil, so turn it off temporarily
-test $UPS_SHELL = sh  && \
-    save_SH_WORD_SPLIT="$SH_WORD_SPLIT" && \
-    SH_WORD_SPLIT=1
+test $UPS_SHELL = sh  && ps -p $$ | grep zsh > /dev/null && setopt SH_WORD_SPLIT
 
 # 
 # our first guess of where we are is in $BASH_SOURCE
@@ -147,9 +145,6 @@ s_setenv PRODUCTS `dropit -DEe -p${PRODUCTS} .`
 
 # now setup the RIGHT ups 
 s_source `ups setup ups`
-
-test $UPS_SHELL = sh  && \
-    SH_WORD_SPLIT="$save_SH_WORD_SPLIT"
 
 test x$UPS_DIR != x
 

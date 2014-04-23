@@ -23,6 +23,8 @@
 /* standard include files */
 #include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
 #include <ctype.h>   /* toupper */
 
 /* ups specific include files */
@@ -741,6 +743,77 @@ void list_output(const t_upslst_item * const a_mproduct_list,
     }
 /* end product loop */
   }
+}
+
+t_upslst_item *ups_layout( t_upsugo_command * const a_command_line ,
+			 const int verify )
+{
+   /* layout is basically  of
+    * ups list -K database:prod_dir_prefix
+    * with some filtering...
+    */
+   int pfds[2];
+   char buf[2048];
+   int res, i;
+   pid_t pid;
+   char *parts[4];
+   int part = 0;
+
+   res = pipe(pfds);
+   if (res != 0 ) {
+       upserr_add(UPS_NO_MEMORY,"Couldn't get a pipe()");
+       return 0;
+   }
+   pid = fork();
+   if (0 == pid) {
+        /* just do a list with keywords into the pipe */
+        close(1);
+        dup(pfds[1]);
+        close(pfds[0]);
+        close(pfds[1]);
+        a_command_line->ugo_K = 1;
+        a_command_line->ugo_key = 0;
+        a_command_line->ugo_key = upslst_add(a_command_line->ugo_key,upsutl_str_create("database",'p'));             
+        a_command_line->ugo_key = upslst_add(a_command_line->ugo_key,upsutl_str_create("prod_dir_prefix",'p'));             
+        a_command_line->ugo_key = upslst_add(a_command_line->ugo_key,upsutl_str_create("version_subdir",'p'));             
+        ups_list(a_command_line, verify);
+        exit(0);
+   } else if (0 < pid) {
+        close(0);
+        dup(pfds[0]);
+        close(pfds[0]);
+        close(pfds[1]);
+        while( fgets(buf, 2048, stdin ) ) {
+            /* printf("Debug: read line: %s", buf); */
+            part = 0;
+            for(i = 0; i<2048; i++) {
+                if (0 == buf[i] || part > 3)
+                    break;
+                if (buf[i] == '\n') {
+                    buf[i] = 0;
+                }
+                if (buf[i] == ' ') {
+                    buf[i] = 0;
+                    parts[part++] = buf+i+1;
+                }
+            }
+            if ( part < 2 ) {
+               continue;
+            }
+
+            if (0 == strcmp(buf, parts[0]) && parts[1][1] == '1')  {
+                printf("%s: \"unified\"\n", buf);
+            } else {
+                printf("%s: \"legacy\"\n", buf);
+            }
+        }
+        
+   } else {
+       upserr_add(UPS_NO_MEMORY,"Couldn't fork()");
+       return 0;
+   } 
+   return 0;
+
 }
 
 void list_K(const t_upstyp_matched_instance * const instance, 

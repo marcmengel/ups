@@ -80,6 +80,7 @@ enum {
   e_flavor,
   e_help,
   e_verify,
+  e_layout,
   e_unk                  /* This one must always be at the end */
 };
 

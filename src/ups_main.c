@@ -207,6 +207,8 @@ int main(int argc, char *argv[])
 	    putenv("UPS_SHELL=sh");
 
 	    switch (g_cmd_info[i].cmd_index) {
+	    case e_layout: mproduct_list = ups_layout(command_line,0);
+              break;
 	    case e_list: mproduct_list = ups_list(command_line,0);
 	      break;
 	    case e_verify: mproduct_list = 

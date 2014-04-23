@@ -88,7 +88,7 @@ t_upslst_item *ups_unsetup( const t_upsugo_command * const a_command_line,
     }
 
     /* silently ignore -B if we are a command-line unsetup */
-    new_command_line->ugo_B = 0;
+    if (new_command_line) new_command_line->ugo_B = 0;
     
     if (new_command_line) {
       /* get all the requested instances */

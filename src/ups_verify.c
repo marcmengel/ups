@@ -347,7 +347,7 @@ static void ups_verify_table_instance(VERIFY_INST_PARAMS)
 	if ((cmd_line->argc < g_func_info[cmd_line->icmd].min_params) ||
 	    (cmd_line->argc > g_func_info[cmd_line->icmd].max_params)) {
 	  upserr_add(UPS_INVALID_ACTION_PARAMS, UPS_WARNING,
-		     action->action, g_func_info[cmd_line->icmd].min_params,
+		     g_func_info[cmd_line->icmd].cmd, g_func_info[cmd_line->icmd].min_params,
 		     g_func_info[cmd_line->icmd].max_params, cmd_line->argc);
 	}
       } else {

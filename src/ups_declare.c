@@ -435,12 +435,14 @@ t_upslst_item *ups_declare( t_upsugo_command * const uc ,
          } else { /* new chain does NOT exist at all */
            product=upsdcl_new_product(uc);
          }
+         if (!product)
+           product=upsdcl_new_product(uc);
          /* build new chain instance */
          if (!the_flavor) { the_flavor=save_flavor->data; }
          the_qualifiers=save_qualifiers->data;
          new_cinst=upsdcl_new_chain(uc);
          product->instance_list = 
-            upslst_add(product->instance_list,new_cinst);
+             upslst_add(product->instance_list,new_cinst);
          upsver_mes(1,"%sAdding %s chain version %s to %s\n",
                     UPS_DECLARE, the_chain, new_cinst->version, file);
          (void) upsfil_write_file(product, file,' ',JOURNAL);  

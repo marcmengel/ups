@@ -804,7 +804,7 @@ t_upslst_item *ups_layout( t_upsugo_command * const a_command_line ,
             if (0 == strcmp(buf, parts[0]) && parts[1][1] == '1')  {
                 printf("%s: \"unified\"\n", buf);
             } else {
-                printf("%s: \"legacy\"\n", buf);
+                printf("%s: \"traditional\"\n", buf);
             }
         }
         

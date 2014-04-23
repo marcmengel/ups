@@ -53,6 +53,8 @@ help        ::This is sort of a special case since it will accept commands
 : Output help information for all UPS commands
 list        ::
 : List UPS Database information about product instances.
+layout      ::
+: Show type of layout for databases.
 modify      ::
 : Allow editor modification of the UPS Database files.  
 : The altered files are verified before being rewritten.

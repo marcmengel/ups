@@ -6,7 +6,10 @@
 # use $_ to fake BASH_SOURCE for interactive csh shells  
 # It's off by one, so do a : command first...
 # 
+echo $_ > /dev/null
 : $_ 
+test $?shell$_ != 1$_ >&/dev/null && _underscore="$_"
+test $?shell = 1 && set _underscore=`echo $_`
 
 #
 # figure out which shell we are, using the fact that
@@ -19,19 +22,27 @@
 #
 echo $?argv | grep argv > /dev/null && \
   eval 's_setenv() { eval $1=\"$2\"; export $1; }; s_setenv UPS_SHELL sh; s_unsetenv() { unset $1; }; s_source() { . $1; }; s_bail="return"' || \
-  eval 'set BASH_SOURCE=`echo $_ | sed -e '"'"'s/source *//'"'"' -e '"'"'s/ *\$//'"'"'` && alias s_setenv setenv; setenv UPS_SHELL csh; alias s_source source; alias s_unsetenv unsetenv; set s_bail="goto endlabel"' 
+  eval 'alias s_setenv setenv; setenv UPS_SHELL csh; alias s_source source; alias s_unsetenv unsetenv; set s_bail="goto endlabel"' 
 
-: $BASH_SOURCE
+
+: $_underscore 
+
+# zsh SH_WORD_SPLIT is evil, so turn it off
+ps -p $$ | grep zsh && setopt SH_WORD_SPLIT
+
+# fix _underscore per shell
+test $UPS_SHELL = sh  && eval ' _underscore=`echo $_underscore | sed -e "s/^1//" -e "s/^source //"`'
+test $UPS_SHELL = sh  && ps -p $$ | grep bash > /dev/null && eval '_underscore=$BASH_SOURCE'
+test $UPS_SHELL = csh && eval 'set _underscore=`echo $_underscore | sed -e "s/source //"`'
+
+: $_underscore
 
 s_setenv SETUPS_SAVE  nosuch
 
-# zsh SH_WORD_SPLIT is evil, so turn it off temporarily
-test $UPS_SHELL = sh  && ps -p $$ | grep zsh > /dev/null && setopt SH_WORD_SPLIT
-
 # 
-# our first guess of where we are is in $BASH_SOURCE
+# our first guess of where we are is in $_underscore
 #
-s_setenv SETUPS_FILE "$BASH_SOURCE"
+s_setenv SETUPS_FILE "$_underscore"
 
 s_setenv SETUPS_GREP "$SETUPS_FILE"
 test x$SETUPS_GREP = x && s_setenv SETUPS_GREP /dev/null
@@ -71,9 +82,8 @@ s_source $SETUPS_DIR/setups_layout
 s_setenv UPS_THIS_DB `echo $UPS_THIS_DB | sed -e 's;/[a-z]*/\.\./;/;g'`
 s_setenv PROD_DIR_PREFIX `echo $PROD_DIR_PREFIX | sed -e 's;/[a-z]*/\.\./;/;g'`
 
-
 test $UPS_SHELL = csh && \
-     eval 'test $?PRODUCTS = 0      && s_setenv PRODUCTS "" || s_setenv PRODUCTS "$PRODUCTS"'
+     eval 'test $?PRODUCTS = 0      && s_setenv PRODUCTS "" || s_setenv PRODUCTS "$PRODUCTS"; unset PRODUCTS'
 
 test $UPS_SHELL = sh  && \
      eval 'test ${PRODUCTS:-0} = 0  && s_setenv PRODUCTS "" || s_setenv PRODUCTS "$PRODUCTS"'
@@ -84,6 +94,9 @@ test "x$PRODUCTS" = x && \
 expr "$PRODUCTS" : "${UPS_THIS_DB}" > /dev/null || \
        s_setenv PRODUCTS "${UPS_THIS_DB}:${PRODUCTS}" 
 
+: ------
+: $PRODUCTS
+: ------
 
 # if UPS_DIR is already set, clean up & bail
 #   in this case, we don't do anything to PRODUCTS except

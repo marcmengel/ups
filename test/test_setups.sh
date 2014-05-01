@@ -139,8 +139,8 @@ EOF
 
 test_quiet_sh() {
    ups list -aK+ ups
-   #ups declare -c ups devel -2 || true
-   ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
+   ups declare -c ups devel -2 || true
+   #ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
    env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/sh > /tmp/out$$ 2>&1 << EOF
        . $workdir/setups.sh
        . $workdir/setups.sh
@@ -218,7 +218,7 @@ testsuite setups_suite \
         test_quiet_sh   \
         test_quiet_csh  \
         test_local_PRODUCTS_sh \
-        test_local_PRODUCTS_sh \
+        test_local_PRODUCTS_csh \
         test_afs_products_sh
 
 setups_suite -v "$@"

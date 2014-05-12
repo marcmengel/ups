@@ -15,6 +15,10 @@
 # or  prod_db=/some/path; . /some/path/this_file
 # or  prod_db=some/rel/path; . $prod_db/setup    # assuming "this_file" is "setup"
 
+# first thing -- save $_  (useful for interactive zsh)
+# must be saved in shell agnostic way. Note tcsh does not like $_ quoted (i.e. "$_" gives: Unmatched ".)
+echo $_ >/tmp/.setup.$$
+
 test $?shell = 1 && set ss=csh || ss=sh
 #echo Shell type is $ss.
 
@@ -27,6 +31,10 @@ test "$ss" =  sh && eval 'setenv() { export $1;eval "$1=\"\${2-}\""; }; source()
 test "$ss" =  sh && eval 'tnotnull() { eval "test -n \"\${$1-}\""; }'                                   && eval 'nullout() { "$@" >/dev/null 2>&1; }'
 test "$ss" = csh && alias tnotnull "eval '"'test $?'"\!* -eq 1'       && eval '"'test -n "$'"\!*"'"'"'" && alias nullout "\!* >& /dev/null" && alias unsetenv_ unsetenv
 
+set_ _underscore=`cat /tmp/.setup.$$`
+/bin/rm -f /tmp/.setup.$$
+vecho_ _underscore=$_underscore
+
 # now is if we were passed a path or if not, if we can figure it out (maybe if we are interactive)
 #   bash, zsh, ksh and tcsh pass params to a source file, csh does not. but someone will be writing csh scripts
 set_ msg='Please set shell or env. variable prod_db (to be the path to the products DB). Fix this and other errors may go away.'
@@ -38,6 +46,7 @@ test -z "$db" && tnotnull BASH_SOURCE && set_ me=`dirname $BASH_SOURCE` && set_ 
 test -z "$db" -a "$ss" = csh && test $?history = 0 && set history=5  # make sure history 1 works
 test -z "$db" -a "$ss" = csh && set me=`history 1|sed 's/^[ 	0-9:]*//'` && test -n "$me" && set me=`dirname $me[2]` \
     && set db=`sh -c "cd $me >/dev/null 2>&1 && pwd"` && vecho_ 'setting db via interactive history'
+test -z "$db" && ps $$ | grep zsh >/dev/null && set_ me=`dirname $_underscore` && set_ db=`sh -c "cd $me >/dev/null 2>&1 && pwd"` && vecho_ 'setting db via $_'
 
 test -z "$db" && echo "$msg" || vecho_ "db=$db"
 
@@ -95,7 +104,7 @@ tnotnull prddir && test -z "$exe"  && nullout /bin/ls $prddir/$flv/bin/ups && se
 # from a page from Marc's playbook:
 setenv pdp $pdp; setenv db $db  # export these for the following command substitutions
 test -z "$exe"  && set_ ups_exe_l="`sh -c '/bin/ls -t $pdp/ups/*/bin/ups $pdp/ups/*/*/bin/ups 2>/dev/null' | tr '\n' ' '`"
-test -z "$exe"  && set_ exe=`/bin/sh -c 'for ff in '"$ups_exe_l"';do $ff list -z$db -Kversion ups  >/dev/null 2>&1 && echo $ff && break;done'`
+test -z "$exe"  && set_ exe=`/bin/sh -c 'for ff in '"false $ups_exe_l"';do $ff list -z$db -Kversion ups  >/dev/null 2>&1 && echo $ff && break;done'`
 
 test -z "$exe"  && set_ exe=`which ups`
 test -z "$exe"  && echo "ERROR: did not find ups binary" || vecho_ "using ups exe $exe"

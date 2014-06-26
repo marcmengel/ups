@@ -74,6 +74,7 @@ VERSIONFILES=Makefile README $(UPS_SUBDIR)/INSTALL_NOTE $(UPS_SUBDIR)/Version
 # based module "gnuproduct", an X11R6 imake based module "xproduct", 
 # and a locally developed product that uses "upspremake"
 # "all" should probably depend on the product directory being set.
+# 
 
 UPSDBG=
 INSURE=

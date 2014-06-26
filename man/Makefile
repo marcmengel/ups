@@ -14,6 +14,7 @@ default:
 all :
 	touch catman/dummy.1
 	rm -f catman/*.1
+	mkdir -p catman
 	../bin/ups -? 2> catman/ups.1
 	../bin/ups configure -? 2> catman/ups_configure.1
 	../bin/ups copy -? 2> catman/ups_copy.1

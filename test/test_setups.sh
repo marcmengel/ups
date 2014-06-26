@@ -47,7 +47,7 @@ test_no_current_action_bash() {
 s_setenv UPS_THIS_DB $SETUPS_DIR
 s_setenv PROD_DIR_PREFIX $SETUPS_DIR
 EOF
-   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/bash << EOF
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/bash << EOF
        printenv
        set -x
        . $workdir/setups
@@ -63,7 +63,7 @@ test_no_current_action_zsh() {
 s_setenv UPS_THIS_DB $SETUPS_DIR
 s_setenv PROD_DIR_PREFIX $SETUPS_DIR
 EOF
-   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/zsh << EOF
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/zsh << EOF
        printenv
        set -x
        . $workdir/setups
@@ -83,7 +83,7 @@ s_setenv UPS_THIS_DB $SETUPS_DIR
 s_setenv PROD_DIR_PREFIX $SETUPS_DIR
 EOF
    
-   script -c  "env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/csh" -f << EOF
+   script -c  "env -i PATH=/bin:/usr/bin HOME=$HOME /bin/csh" -f << EOF
        printenv
        set echo
        source  $workdir/setups
@@ -95,7 +95,7 @@ EOF
 test_empty_sh() {
    ups list -aK+ ups
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
-   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/sh << EOF
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/sh << EOF
        printenv
        set -x
        . $workdir/setups.sh
@@ -107,7 +107,7 @@ EOF
 test_empty_zsh() {
    ups list -aK+ ups
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
-   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/zsh << EOF
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/zsh << EOF
        printenv
        set -x
        . $workdir/setups.sh
@@ -118,7 +118,7 @@ EOF
 
 test_empty_csh() {
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
-   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/csh -f << EOF
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/csh -f << EOF
        printenv
        set echo
        source  $workdir/setups.csh
@@ -143,7 +143,7 @@ test_over_old() {
 test_triple_sh() {
    ups list -aK+ ups
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
-   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/sh << EOF
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/sh << EOF
        printenv
        set -x
        . $workdir/setups.sh
@@ -157,7 +157,7 @@ EOF
 
 test_triple_csh() {
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
-   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/csh -f << EOF
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/csh -f << EOF
        printenv
        set echo
        source  $workdir/setups.csh
@@ -172,7 +172,7 @@ EOF
 test_triple_zsh() {
    ups list -aK+ ups
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
-   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/zsh << EOF
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/zsh << EOF
        printenv
        set -x
        . $workdir/setups.sh
@@ -187,7 +187,7 @@ EOF
 test_quiet_sh() {
    ups list -aK+ ups
    ups declare -c ups devel -2 || true
-   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/sh > /tmp/out$$ 2>&1 << EOF
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/sh > /tmp/out$$ 2>&1 << EOF
        . $workdir/setups.sh
        . $workdir/setups.sh
        . $workdir/setups.sh
@@ -199,7 +199,7 @@ EOF
 
 test_quiet_csh() {
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
-   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/csh -f > /tmp/out$$ 2>&1  << EOF
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/csh -f > /tmp/out$$ 2>&1  << EOF
        source  $workdir/setups.csh
        source  $workdir/setups.csh
        source  $workdir/setups.csh
@@ -211,7 +211,7 @@ EOF
 
 test_local_PRODUCTS_sh() {
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
-   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/sh << EOF
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/sh << EOF
        printenv
        set -x
        # NOTE: NOT exported...
@@ -224,7 +224,7 @@ EOF
 
 test_local_PRODUCTS_csh() {
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
-   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/csh -f << EOF
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/csh -f << EOF
        printenv
        set echo
        # NOTE: NOT setenv
@@ -237,7 +237,7 @@ EOF
 
 test_afs_products_sh() {
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
-   env -i - PATH=/bin:/usr/bin HOME=$HOME /bin/sh << EOF
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/sh << EOF
        printenv
        set -x
        # NOTE: NOT exported...

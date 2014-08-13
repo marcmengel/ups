@@ -127,6 +127,61 @@ test_empty_csh() {
 EOF
 }
 
+
+test_scriptname_sh() {
+   ups list -aK+ ups
+   ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/sh << EOF
+       printenv
+       set -x
+       sed -e 's/^[ 	]*//'  > $workdir/drink_me <<NEOF
+       #!/bin/sh
+       . $workdir/setups.sh
+       ups list -aK+ ups
+NEOF
+       chmod +x $workdir/drink_me
+       $workdir/drink_me
+       [  \`$workdir/drink_me | wc -l\` = 1  ]
+EOF
+}
+
+test_scriptname_zsh() {
+   ups list -aK+ ups
+   ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/zsh << EOF
+       printenv
+       set -x
+       sed -e 's/^[ 	]*//'  > $workdir/drink_me <<NEOF
+       #!/bin/zsh
+       . $workdir/setups.sh
+       ups list -aK+ ups
+NEOF
+       chmod +x $workdir/drink_me
+       $workdir/drink_me
+       [  \`$workdir/drink_me | wc -l\` = 1  ]
+EOF
+}
+
+test_scriptname_csh() {
+   ups list -aK+ ups
+   ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
+   /bin/bash -c "source $workdir/setups"
+
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/csh -f << EOF
+       printenv
+       set echo
+       sed -e 's/^[ 	]*//'  > $workdir/drink_me <<NEOF
+       #!/bin/csh -f
+       set echo
+       source $workdir/setups.csh
+       ups list -aK+ ups
+NEOF
+       chmod +x $workdir/drink_me
+       $workdir/drink_me
+       [  \`$workdir/drink_me | wc -l\` = 1  ]
+EOF
+}
+
 test_over_old() {
    upd install -G -c ups v4_7
    # ups declare -c ups devel -2
@@ -259,6 +314,9 @@ testsuite setups_suite \
 	test_empty_sh	\
 	test_empty_csh  \
 	test_empty_zsh  \
+	test_scriptname_sh	\
+	test_scriptname_csh  \
+	test_scriptname_zsh  \
         test_triple_sh  \
         test_triple_csh \
         test_triple_zsh \

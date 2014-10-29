@@ -2014,8 +2014,6 @@ t_upsact_item *get_top_item( t_upsugo_command * const ugo_cmd,
 
   if ( i_act == e_unsetup ) {
 
-      /* if ( ! TOO_MUCH_FOR_UNSETUP( the_ugo_cmd ) ) */ {
-
       (void) strcpy( s_pname, the_ugo_cmd->ugo_product );
       pname = upsutl_upcase( s_pname );
 
@@ -2033,10 +2031,6 @@ t_upsact_item *get_top_item( t_upsugo_command * const ugo_cmd,
 
       }
       unsetup_flag = 1;
-    }
-/*    else {                   */
-/*      unsetup_flag = 1;      */
-/*    }                        */
   }
 
   /* create a partial action structure for top product */

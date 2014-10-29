@@ -2031,8 +2031,8 @@ t_upsact_item *get_top_item( t_upsugo_command * const ugo_cmd,
 
 	mat_prod = 0;
 
-	unsetup_flag = 1;
       }
+      unsetup_flag = 1;
     }
 /*    else {                   */
 /*      unsetup_flag = 1;      */

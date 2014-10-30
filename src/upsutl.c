@@ -972,14 +972,15 @@ char *upsutl_upcase(const char * const a_str)
   int i, len = (int )strlen(a_str);
 
   for (i = 0 ; i < len ; ++i ) {
-    if (a_str[i] == '-')
-	 dum_str[i] = (char )'_';
-    else dum_str[i] = (char )toupper((int )a_str[i]);
+      if (a_str[i] == '-')  dum_str[i] = (char )'_';
+      else
+	  dum_str[i] = (char )toupper((int )a_str[i]);
   }
   
   /* NULL terminate the string */
   dum_str[i] = '\0';
   
+  upsver_mes(3,"%supcase called with %s, returning %s\n",VPREFIX,a_str,dum_str);
   return (char *)(&dum_str[0]);
   
 }

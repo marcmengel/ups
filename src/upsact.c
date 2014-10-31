@@ -2020,6 +2020,9 @@ t_upsact_item *get_top_item( t_upsugo_command * const ugo_cmd,
       if ( !g_COMPILE_FLAG && (g_ups_cmd != e_depend) )
 	setup_ugo_cmd = upsugo_env( pname, g_cmd_info[e_unsetup].valid_opts );
 
+      /* as far as the "unsetup_flag" goes, here are the two cases in which
+      we figure we need to do an unsetup: 1) the env has the info, or 2) we
+      have more than just the product name passed in. */
       if ( setup_ugo_cmd ) {
 	setup_ugo_cmd->ugo_j = ugo_cmd->ugo_j; 
 	the_ugo_cmd = setup_ugo_cmd;
@@ -2028,9 +2031,11 @@ t_upsact_item *get_top_item( t_upsugo_command * const ugo_cmd,
 	   don't use the passed matched product !!! */
 
 	mat_prod = 0;
-
+	unsetup_flag = 1;
       }
-      unsetup_flag = 1;
+      else if (ugo_cmd->ugo_version) {
+	unsetup_flag = 1;
+      }
   }
 
   /* create a partial action structure for top product */

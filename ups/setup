@@ -70,16 +70,17 @@ set_ pdp=
 test -n "$db"        && eval set_ pdp=\"`sed -n '/^ *PROD_DIR_PREFIX/{s/.*= *//;s|${UPS_THIS_DB}|'"$db|;p;}" "$db/.upsfiles/dbconfig"`\"
 # the following assumes VERSION immediately follows FLAVOR in the current.chain file
 set_ ver= flv= chainf=
-test                 -d "$db/ups/current.chain" && set_ chainf="`echo $db/ups/current.chain/*`"
+test                 -d "$db/ups/current.chain" && set_ chainf="`/bin/ls $db/ups/current.chain/*`"
 test -z "$chainf" -a -f "$db/ups/current.chain" && set_ chainf="$db/ups/current.chain"
-test -n "$db" -a -n "$chainf"              && set_ ver=`sed -n "/^[^#]*=[ 	]*${fl1}[ 	]*"'$/{n;s/.*=[ 	]*//;p;}' "$chainf" | env grep .` && set_ flv=$fl1
-test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sed -n "/^[^#]*=[ 	]*${fl2}[ 	]*"'$/{n;s/.*=[ 	]*//;p;}' "$chainf" | env grep .` && set_ flv=$fl2
-test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sed -n "/^[^#]*=[ 	]*${fl3}[ 	]*"'$/{n;s/.*=[ 	]*//;p;}' "$chainf" | env grep .` && set_ flv=$fl3
-test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sed -n "/^[^#]*=[ 	]*${fl4}[ 	]*"'$/{n;s/.*=[ 	]*//;p;}' "$chainf" | env grep .` && set_ flv=$fl4
-test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sed -n "/^[^#]*=[ 	]*${fl5}[ 	]*"'$/{n;s/.*=[ 	]*//;p;}' "$chainf" | env grep .` && set_ flv=$fl5
-test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sed -n "/^[^#]*=[ 	]*${fl6}[ 	]*"'$/{n;s/.*=[ 	]*//;p;}' "$chainf" | env grep .` && set_ flv=$fl6
-test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sed -n "/^[^#]*=[ 	]*${fl7}[ 	]*"'$/{n;s/.*=[ 	]*//;p;}' "$chainf" | env grep .` && set_ flv=$fl7
-test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sed -n "/^[^#]*=[ 	]*${fl8}[ 	]*"'$/{n;s/.*=[ 	]*//;p;}' "$chainf" | env grep .` && set_ flv=$fl8
+set_ shcmd_inner='echo "$1" | { while read ff;do sed -n "/^[^#]*=[ 	]*${2}[ 	]*$/{n;s/.*=[ 	]*//;p;}" "$ff" | env grep . && exit;done; exit 1; }'
+test -n "$db" -a -n "$chainf"              && set_ ver=`sh -c "$shcmd_inner" sh "$chainf" $fl1` && set_ flv=$fl1
+test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sh -c "$shcmd_inner" sh "$chainf" $fl2` && set_ flv=$fl2
+test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sh -c "$shcmd_inner" sh "$chainf" $fl3` && set_ flv=$fl3
+test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sh -c "$shcmd_inner" sh "$chainf" $fl4` && set_ flv=$fl4
+test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sh -c "$shcmd_inner" sh "$chainf" $fl5` && set_ flv=$fl5
+test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sh -c "$shcmd_inner" sh "$chainf" $fl6` && set_ flv=$fl6
+test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sh -c "$shcmd_inner" sh "$chainf" $fl7` && set_ flv=$fl7
+test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sh -c "$shcmd_inner" sh "$chainf" $fl8` && set_ flv=$fl8
 
 test -n "$db" && vecho_ "the current version of ups for this flavor is $ver "`test -n "$ver" && vecho_ "flv=$flv"`
 
@@ -113,4 +114,4 @@ test -n "$exe" && test -f "$db/setup.initial" && source "$db/setup.initial"
 
 test "$ss" = csh && unalias tnotnull nullout set_ vecho_ unsetenv_
 unset ss sts msg db me os os_rev1 os_rev2 mach libc1 libc2 b64 fl1 fl2 fl3 fl4 fl5 fl6 fl7 fl8 pdp ver flv chainf prddir prdbin exe products olddb ups_exe_l
-unset set_ setenv unsetenv_ tnotnull source nullout ovr_ vecho_
+unset set_ setenv unsetenv_ tnotnull source nullout ovr_ vecho_ shcmdpwd shcmdinner

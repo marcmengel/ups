@@ -72,7 +72,9 @@ test -n "$db"        && eval set_ pdp=\"`sed -n '/^ *PROD_DIR_PREFIX/{s/.*= *//;
 set_ ver= flv= chainf=
 test                 -d "$db/ups/current.chain" && set_ chainf="`/bin/ls $db/ups/current.chain/*`"
 test -z "$chainf" -a -f "$db/ups/current.chain" && set_ chainf="$db/ups/current.chain"
-set_ shcmd_inner='echo "$1" | { while read ff;do sed -n "/^[^#]*=[ 	]*${2}[ 	]*$/{n;s/.*=[ 	]*//;p;}" "$ff" | env grep . && exit;done; exit 1; }'
+#set_ shcmd_inner='echo "$1" | { while read ff;do sed -n "/^[^#]*=[ 	]*${2}[ 	]*$/{n;s/.*=[ 	]*//;p;}" "$ff" | env grep . && exit;done; exit 1; }'
+# no files w/" " for now - tcsh does not preserve line breaks in set_ chainf="`/bin/ls $db/ups/current.chain/*`"
+set_ shcmd_inner='{ for ff in $1;do sed -n "/^[^#]*=[ 	]*${2}[ 	]*$/{n;s/.*=[ 	]*//;p;}" "$ff" | env grep . && exit;done; exit 1; }'
 test -n "$db" -a -n "$chainf"              && set_ ver=`sh -c "$shcmd_inner" sh "$chainf" $fl1` && set_ flv=$fl1
 test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sh -c "$shcmd_inner" sh "$chainf" $fl2` && set_ flv=$fl2
 test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sh -c "$shcmd_inner" sh "$chainf" $fl3` && set_ flv=$fl3

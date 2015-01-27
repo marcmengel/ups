@@ -127,6 +127,27 @@ test_empty_csh() {
 EOF
 }
 
+test_expect_csh() {
+   export workdir
+   ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
+   TESTSHELL="csh -f" ./test_setup.exp | tee /tmp/out$$
+   grep "$workdir.*/ups" /tmp/out$$
+}
+
+test_expect_bash() {
+   export workdir
+   ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
+   TESTSHELL="bash --norc --noprofile --login " ./test_setup.exp | tee /tmp/out$$
+   grep "$workdir.*/ups" /tmp/out$$
+}
+
+test_expect_zsh() {
+   export workdir
+   ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
+   TESTSHELL=zsh ./test_setup.exp | tee /tmp/out$$
+   grep "$workdir.*/ups" /tmp/out$$
+}
+
 
 test_scriptname_sh() {
    ups list -aK+ ups
@@ -308,6 +329,9 @@ testsuite setups_suite \
 	-t teardown_test_db \
 	test_env   	\
 	test_current	\
+        test_expect_csh \
+        test_expect_bash \
+        test_expect_zsh \
 	test_no_current_action_bash	\
 	test_no_current_action_csh  \
 	test_no_current_action_zsh  \
@@ -326,5 +350,5 @@ testsuite setups_suite \
         test_local_PRODUCTS_csh \
         test_afs_products_sh
 
-setups_suite -v "$@"
+setups_suite "$@"
 

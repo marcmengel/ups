@@ -70,11 +70,13 @@ set_ pdp=
 test -n "$db"        && eval set_ pdp=\"`sed -n '/^ *PROD_DIR_PREFIX/{s/.*= *//;s|${UPS_THIS_DB}|'"$db|;p;}" "$db/.upsfiles/dbconfig"`\"
 # the following assumes VERSION immediately follows FLAVOR in the current.chain file
 set_ ver= flv= chainf=
-test                 -d "$db/ups/current.chain" && set_ chainf="`/bin/ls $db/ups/current.chain/*`"
+#note for next line: [t]csh "command substitution" will basically change '\n' to ' '. So, change '\n' before [t]csh gets the output. This "trick" is acceptable to bourne shells
+test                 -d "$db/ups/current.chain" && set_ chainf="`/bin/ls $db/ups/current.chain/* | tr '\n' '\003'`" #files can have spaces but not ETX
 test -z "$chainf" -a -f "$db/ups/current.chain" && set_ chainf="$db/ups/current.chain"
-#set_ shcmd_inner='echo "$1" | { while read ff;do sed -n "/^[^#]*=[ 	]*${2}[ 	]*$/{n;s/.*=[ 	]*//;p;}" "$ff" | env grep . && exit;done; exit 1; }'
-# no files w/" " for now - tcsh does not preserve line breaks in set_ chainf="`/bin/ls $db/ups/current.chain/*`"
-set_ shcmd_inner='{ for ff in $1;do sed -n "/^[^#]*=[ 	]*${2}[ 	]*$/{n;s/.*=[ 	]*//;p;}" "$ff" | env grep . && exit;done; exit 1; }'
+vecho_ "chain file(s) are: $chainf"
+set_ shcmd_inner='echo -n "$1" | tr "\\003" "\\n" | { while read ff;do sed -n "/^[^#]*=[ 	]*${2}[ 	]*$/{n;s/.*=[ 	]*//;p;}" "$ff" | env grep . && exit;done; exit 1; }'
+# use next for no files w/" " for now - tcsh does not preserve line breaks in set_ chainf="`/bin/ls $db/ups/current.chain/*`"
+#set_ shcmd_inner='{ for ff in $1;do sed -n "/^[^#]*=[ 	]*${2}[ 	]*$/{n;s/.*=[ 	]*//;p;}" "$ff" | env grep . && exit;done; exit 1; }'
 test -n "$db" -a -n "$chainf"              && set_ ver=`sh -c "$shcmd_inner" sh "$chainf" $fl1` && set_ flv=$fl1
 test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sh -c "$shcmd_inner" sh "$chainf" $fl2` && set_ flv=$fl2
 test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sh -c "$shcmd_inner" sh "$chainf" $fl3` && set_ flv=$fl3
@@ -84,16 +86,15 @@ test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sh -c "$shcmd_inner" sh 
 test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sh -c "$shcmd_inner" sh "$chainf" $fl7` && set_ flv=$fl7
 test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sh -c "$shcmd_inner" sh "$chainf" $fl8` && set_ flv=$fl8
 
-test -n "$db" && vecho_ "the current version of ups for this flavor is $ver "`test -n "$ver" && vecho_ "flv=$flv"`
+test -n "$db" && vecho_ "the current ups: ver=$ver flv=$flv"
 
 # now get the prddir and exe
 set_ prddir=
 test -n "$ver"                 -a -d "$db/ups/$ver.version" \
-    && eval set_ prddir=\"`sed -n -e "/=[ 	]*$flv"'$/,/PROD_DIR/{' -e "/PROD_DIR/{s/.*= *//;s|^\([^/]\)|$pdp/\1|;p;}" -e '}' "$db/ups/$ver.version/${flv}_"`\" \
-    && vecho_ "prddir=$prddir"
+    && eval set_ prddir=\"`sed -n -e "/=[ 	]*$flv"'$/,/PROD_DIR/{' -e "/PROD_DIR/{s/.*= *//;s|^\([^/]\)|$pdp/\1|;p;}" -e '}' "$db/ups/$ver.version/${flv}_"`\"
 test -n "$ver" -a -z "$prddir" -a -f "$db/ups/$ver.version" \
-    && eval set_ prddir=\"`sed -n -e "/=[ 	]*$flv"'$/,/PROD_DIR/{' -e "/PROD_DIR/{s/.*= *//;s|^\([^/]\)|$pdp/\1|;p;}" -e '}' "$db/ups/$ver.version"`\" \
-    && vecho_ "prddir=$prddir"
+    && eval set_ prddir=\"`sed -n -e "/=[ 	]*$flv"'$/,/PROD_DIR/{' -e "/PROD_DIR/{s/.*= *//;s|^\([^/]\)|$pdp/\1|;p;}" -e '}' "$db/ups/$ver.version"`\"
+vecho_ "prddir=$prddir"
 # NOTE: PROD_DIR (in .version file) may/should already have flv. CYGWIN test -x .../bin/ups does not work b/c the file is ups.exe (cygwin /bin/ls is smart).
 tnotnull prddir && nullout /bin/ls "$prddir/bin/ups"      && set_ exe="$prddir/bin/ups"      || set_ exe=
 tnotnull prddir && test -z "$exe"  && nullout /bin/ls "$prddir/$flv/bin/ups" && set_ exe="$prddir/$flv/bin/ups"
@@ -104,13 +105,14 @@ test -z "$exe"  && set_ ups_exe_l="`sh -c '/bin/ls -t $pdp/ups/*/bin/ups $pdp/up
 test -z "$exe"  && set_ exe=`/bin/sh -c 'for ff in '"false $ups_exe_l"';do $ff list -z$db -Kversion ups  >/dev/null 2>&1 && echo $ff && break;done'`
 
 test -z "$exe"  && set_ exe=`which ups`
-test -z "$exe"  && echo "ERROR: did not find ups binary" || vecho_ "using ups exe $exe"
+test -z "$exe"  && echo "ERROR: did not find ups binary" || vecho_ "using ups exe=$exe"
+
 tnotnull PRODUCTS && set_ products="$PRODUCTS" || set_ products="$db"; expr ":${products}:" : ".*:${db}:" >/dev/null && set_ allready=yes || set_ allready=no
 test $allready = no -a -n "$db" && set_ products="${db}:$products"
 tnotnull UPS_DIR && eval setenv PATH \"`echo ":${PATH}:" | sed -e "s|:${UPS_DIR}/*bin:|:|" -e 's|^:||;s|:$||'`\"; unsetenv_ SETUP_UPS UPS_DIR
+                  test -f "$db/ups_OVERRIDE.`hostname`"     && set_ ovr_="$db/ups_OVERRIDE.`hostname`"     && eval setenv UPS_OVERRIDE \"`cat "$ovr_"`\"
+test -n prddir && test -f "$prddir/ups_OVERRIDE.`hostname`" && set_ ovr_="$prddir/ups_OVERRIDE.`hostname`" && eval setenv UPS_OVERRIDE \"`cat "$ovr_"`\"
 test -n "$exe" && setenv PRODUCTS "$products" && source `"$exe" setup ups $ver`
-
-tnotnull prddir && test -f "$prddir/ups_OVERRIDE.`hostname`" && set_ ovr_="$prddir/ups_OVERRIDE.`hostname`" && eval setenv UPS_OVERRIDEX \"`cat "$ovr"`\"
 
 test -n "$exe" && test -f "$db/setup.initial" && source "$db/setup.initial"
 

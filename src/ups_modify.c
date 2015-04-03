@@ -262,7 +262,7 @@ int edit_file( char * const file_name )
 
   (void) fprintf( stdout, "Pre modification verification pass complete.\n" );
 
-  if ( (file_org = tmpnam(0)) != 0 ) {
+  if ( (file_org = tempnam(NULL,"ups")) != 0 ) {
 
     (void) sprintf( buf,"cp %s %s", file_name, file_org );
 
@@ -342,12 +342,13 @@ int edit_file( char * const file_name )
       (void) fprintf(stdout,"Unable to create temporary work space.\n");
       return -1;
     }
+    /* free(file_org); */
   } 
   else { 
 
     /* creating tmp file failed */
 
-    (void) fprintf(stdout,"Unable to generate temporary file name(tmpnam).\n");
+    (void) fprintf(stdout,"Unable to generate temporary file name(tempnam).\n");
     return -1;
  }
 

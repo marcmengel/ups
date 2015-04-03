@@ -168,7 +168,7 @@ int main(int argc, char *argv[])
 	   be put */
 	if (! temp_file ) {                /* only open it once. */
 	  /* let the system get me a buffer */
-	  if ((g_temp_file_name = tmpnam(NULL)) != NULL) {
+	  if ((g_temp_file_name = tempnam(NULL,"ups")) != NULL) {
 	    /* See if we can open the file (rw) to write to. */
 	    old_umask = umask(g_umask);
 	    (void) umask(old_umask | 022);
@@ -183,7 +183,7 @@ int main(int argc, char *argv[])
 	    /* set this back to what it was */
 	    (void) umask(old_umask);
 	  } else {
-	    upserr_add(UPS_SYSTEM_ERROR, UPS_FATAL, "tmpnam", strerror(errno));
+	    upserr_add(UPS_SYSTEM_ERROR, UPS_FATAL, "tempnam", strerror(errno));
 	  }
 	}
 

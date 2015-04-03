@@ -169,7 +169,7 @@ t_upslst_item *ups_copy(const t_upsugo_command * const a_command_line,
   t_upstyp_matched_instance *minst;
   t_upslst_item *cmd_list, *command_item, *tmp_item;
   t_upstyp_action *action;
-  char *tmp_buf2, tmp_buf[MAX_LINE_LEN], tmp_file_buf[L_tmpnam];
+  char *tmp_buf2, tmp_buf[MAX_LINE_LEN];
   int need_unique = 1, inst_already_there = 0;
   char *new_table_file, *new_table_dir, *new_ups_dir, *new_prod_dir;
   t_upstyp_instance *new_instance, *old_table_instance, *instance;
@@ -381,15 +381,16 @@ t_upslst_item *ups_copy(const t_upsugo_command * const a_command_line,
 	if (! a_command_line->ugo_X && ! new_command_line->ugo_m) {
 	  /*   do not execute, if no table file entered, the table file goes
 	       to /usr/tmp , else use the one that was entered */
-	  if ((tmp_buf2 = tmpnam(tmp_file_buf)) != NULL) {
+	  if ((tmp_buf2 = tempnam(NULL,"ups")) != NULL) {
 	    (void) sprintf(tmp_buf, "%s_table_%s", tmp_buf2, new_instance->product);
+            free(tmp_buf2);
 	    tmp_buf2 = tmp_buf;
 	    
 	    /* tell user the name of the temporary file */
 	    (void) printf("UPS_COPY: Temporary table file is \'%s\'\n", tmp_buf);
 	  } else {
 	    tmp_buf2 = NULL;
-	    upserr_add(UPS_SYSTEM_ERROR, UPS_FATAL, "tmpnam",
+	    upserr_add(UPS_SYSTEM_ERROR, UPS_FATAL, "tempnam",
 		       strerror(errno));
 	  }
 	} else {

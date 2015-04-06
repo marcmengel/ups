@@ -104,6 +104,18 @@ test_empty_sh() {
 EOF
 }
 
+test_empty_dash() {
+   ups list -aK+ ups
+   ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/dash << EOF
+       printenv
+       set -x
+       . $workdir/setups.sh
+       ups list -aK+ ups
+       [  \`ups list -aK+ ups | wc -l\` = 1  ]
+EOF
+}
+
 test_empty_zsh() {
    ups list -aK+ ups
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
@@ -130,29 +142,52 @@ EOF
 test_expect_csh() {
    export workdir
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
-   TESTSHELL="csh -f" ./test_setup.exp | tee /tmp/out$$
+   SOURCEIT=source TESTSHELL="csh -f" ./test_setup.exp | tee /tmp/out$$
    grep "$workdir.*/ups" /tmp/out$$
 }
 
 test_expect_bash() {
    export workdir
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
-   TESTSHELL="bash --norc --noprofile --login " ./test_setup.exp | tee /tmp/out$$
+   SOURCEIT=. TESTSHELL="bash --norc --noprofile --login " ./test_setup.exp | tee /tmp/out$$
    grep "$workdir.*/ups" /tmp/out$$
 }
 
 test_expect_zsh() {
    export workdir
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
-   TESTSHELL=zsh ./test_setup.exp | tee /tmp/out$$
+   SOURCEIT=. TESTSHELL=zsh ./test_setup.exp | tee /tmp/out$$
    grep "$workdir.*/ups" /tmp/out$$
 }
 
+test_expect_dash() {
+   export workdir
+   ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
+   SOURCEIT=. TESTSHELL="dash" ./test_setup.exp | tee /tmp/out$$
+   grep "$workdir.*/ups" /tmp/out$$
+}
 
 test_scriptname_sh() {
    ups list -aK+ ups
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
    env -i PATH=/bin:/usr/bin HOME=$HOME /bin/sh << EOF
+       printenv
+       set -x
+       sed -e 's/^[ 	]*//'  > $workdir/drink_me <<NEOF
+       #!/bin/sh
+       . $workdir/setups.sh
+       ups list -aK+ ups
+NEOF
+       chmod +x $workdir/drink_me
+       $workdir/drink_me
+       [  \`$workdir/drink_me | wc -l\` = 1  ]
+EOF
+}
+
+test_scriptname_dash() {
+   ups list -aK+ ups
+   ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/dash << EOF
        printenv
        set -x
        sed -e 's/^[ 	]*//'  > $workdir/drink_me <<NEOF
@@ -332,15 +367,18 @@ testsuite setups_suite \
         test_expect_csh \
         test_expect_bash \
         test_expect_zsh \
+        test_expect_dash \
 	test_no_current_action_bash	\
 	test_no_current_action_csh  \
 	test_no_current_action_zsh  \
 	test_empty_sh	\
 	test_empty_csh  \
 	test_empty_zsh  \
+	test_empty_dash  \
 	test_scriptname_sh	\
 	test_scriptname_csh  \
 	test_scriptname_zsh  \
+	test_scriptname_dash  \
         test_triple_sh  \
         test_triple_csh \
         test_triple_zsh \

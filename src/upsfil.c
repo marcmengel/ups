@@ -280,7 +280,7 @@ t_upstyp_product *upsfil_read_dir( const char * const ups_dir ) {
   g_pd = ups_new_product();
 
   if ( g_pd ) {       
-    while (0 != (de = readdir(dd))) {
+    while (dd && 0 != (de = readdir(dd))) {
        if (de->d_name[0] != '.') {
           count = count + 1;
 	  namebuf[dlen] = 0;
@@ -448,9 +448,9 @@ void write_journal_file( const void *key, void ** prod, void *cl )
       P_VERB_s( 1, "Removing empty journal file" );
 
       res = stat(key, &statbuf);
-      if (S_ISDIR(statbuf.st_mode)) {
+      if (0 == res && S_ISDIR(statbuf.st_mode)) {
 	dd = opendir(key);
-	while (0 != (de = readdir(dd))) {
+	while (dd && 0 != (de = readdir(dd))) {
 	   if (de->d_name[0] != '.') {
 	      sprintf(g_subdir_buf, "%s/%s", (char *)key, de->d_name);
 	      remove(g_subdir_buf);
@@ -650,9 +650,9 @@ int upsfil_write_file( t_upstyp_product * const prod_ptr,
     /* remove file and rewrite it , always... */
     
     res = stat(ups_file, &statbuf);
-    if (S_ISDIR(statbuf.st_mode)) {
+    if (0 == res && S_ISDIR(statbuf.st_mode)) {
       dd = opendir(ups_file);
-      while (0 != (de = readdir(dd))) {
+      while (dd && 0 != (de = readdir(dd))) {
 	   if (de->d_name[0] != '.') {
 	      sprintf(g_subdir_buf, "%s/%s", ups_file, de->d_name);
 	      remove(g_subdir_buf);
@@ -700,9 +700,9 @@ int upsfil_write_file( t_upstyp_product * const prod_ptr,
   if (g_subdir_files_flag && ( g_ifile == e_file_version || g_ifile == e_file_chain )) {
 
     res = stat(ups_file, &statbuf);
-    if (S_ISDIR(statbuf.st_mode)) {
+    if (0 == res && S_ISDIR(statbuf.st_mode)) {
       dd = opendir(ups_file);
-      while (0 != (de = readdir(dd))) {
+      while (dd && 0 != (de = readdir(dd))) {
 	   if (de->d_name[0] != '.') {
 	      sprintf(g_subdir_buf, "%s/%s", ups_file, de->d_name);
 	      remove(g_subdir_buf);

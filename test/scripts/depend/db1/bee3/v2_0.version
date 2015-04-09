@@ -15,7 +15,7 @@ QUALIFIERS = "TEST"
   DECLARED = 1-1-98
   DECLARER = jetson
   PROD_DIR = /NULL/bee3
-  TABLE_FILE = bee2_0.table
+  TABLE_FILE = bee5.table
 
 
 

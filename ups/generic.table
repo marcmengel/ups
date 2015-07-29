@@ -32,6 +32,7 @@ COMMON:
 	# Note: the next line relies on having the UPS_ENV set
 	execute( setenv_ _FQ `sh -c 'expr "$${UPS_PROD_NAME_UC}_FQ" : "\(..*\)" || for dd in ${UPS_PROD_DIR} $UPS_DIR;do ff=$dd/ups/ups_FQ;if [ -x $ff ];then $ff UPS_ENV;exit $?;fi;done'`, UPS_ENV )
 	envSet( ${UPS_PROD_NAME_UC}_FQ, $_FQ )
+	envSet( ${UPS_PROD_NAME_UC}_VERSION, ${UPS_PROD_VERSION} )
 
 	# These are use by other products' build system
 	# double(2) double-quotes(") is a bit of a trick - ups is enclosing things inside of double quotes so it thinks it can strip off the first and last...
@@ -43,6 +44,7 @@ COMMON:
 	prodDir( _SBIN, ""`sh -c 'for dd in $${UPS_PROD_NAME_UC}_FQ/sbin sbin/$${UPS_PROD_NAME_UC}_FQ sbin.$${UPS_PROD_NAME_UC}_FQ;do [ -d ${UPS_PROD_DIR}/$dd ] && echo $dd && exit;done;echo .'`"" )
 
 	prodDir( _MAN, ""`sh -c 'for dd in $${UPS_PROD_NAME_UC}_FQ/ "";do for ii in man share/man;do [ -d ${UPS_PROD_DIR}/${dd}$ii ] && echo ${dd}$ii && exit;done;done'`"" )
+	prodDir( _FQ_DIR, $${UPS_PROD_NAME_UC}_FQ )
 
         if    ( test `expr "${${UPS_PROD_NAME_UC}_BIN}" : '.*[/.]/'` -eq 0 -a -d "${${UPS_PROD_NAME_UC}_BIN}" )
             pathPrepend(PATH, ${${UPS_PROD_NAME_UC}_BIN}, :)

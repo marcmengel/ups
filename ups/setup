@@ -80,7 +80,7 @@ test -n "$db"        && eval set_ pdp=\"`sed -n '/^ *PROD_DIR_PREFIX/{s/.*= *//;
 set_ ver= flv= chainf=
 #note for next line: [t]csh "command substitution" will basically change '\n' to ' '. So, change '\n' before [t]csh gets the output. This "trick" is acceptable to bourne shells
 test                 -d "$db/ups/current.chain" && set_ chainf="`/bin/ls $db/ups/current.chain/* | tr '\n' '\003'`" #files can have spaces but not ETX
-test -z "$chainf" -a -f "$db/ups/current.chain" && set_ chainf="$db/ups/current.chain"
+test -z "$chainf" -a -f "$db/ups/current.chain" && set_ chainf="`echo $db/ups/current.chain | tr '\n' '\003'`"
 vecho_ "chain file(s) are: $chainf"
 set_ shcmd='$ECHO_ -n "$1" | tr '"'"'\003'"' '"'\n'"'"' | { while read ff;do sed -n "/^[^#]*=[ 	]*${2}[ 	]*$/{n;s/.*=[ 	]*//;p;}" "$ff" | env grep . && exit;done; exit 1; }'
 # use next for no files w/" " for now - tcsh does not preserve line breaks in set_ chainf="`/bin/ls $db/ups/current.chain/*`"

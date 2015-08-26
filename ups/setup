@@ -82,9 +82,9 @@ set_ ver= flv= chainf=
 test                 -d "$db/ups/current.chain" && set_ chainf="`/bin/ls $db/ups/current.chain/* | tr '\n' '\003'`" #files can have spaces but not ETX
 test -z "$chainf" -a -f "$db/ups/current.chain" && set_ chainf="`echo $db/ups/current.chain | tr '\n' '\003'`"
 vecho_ "chain file(s) are: $chainf"
-set_ shcmd='$ECHO_ -n "$1" | tr '"'"'\003'"' '"'\n'"'"' | { while read ff;do sed -n "/^[^#]*=[ 	]*${2}[ 	]*$/{n;s/.*=[ 	]*//;p;}" "$ff" | env grep . && exit;done; exit 1; }'
+set_ shcmd='$ECHO_ -n "$1" | tr '"'"'\003'"' '"'\n'"'"' | { while read ff;do sed -n "/^[^#]*=[ 	]*${2}[ 	]*$/{n;s/.*=[ 	]*//;p;}" "$ff" | env -i grep . && exit;done; exit 1; }'
 # use next for no files w/" " for now - tcsh does not preserve line breaks in set_ chainf="`/bin/ls $db/ups/current.chain/*`"
-#set_ shcmd='{ for ff in $1;do sed -n "/^[^#]*=[ 	]*${2}[ 	]*$/{n;s/.*=[ 	]*//;p;}" "$ff" | env grep . && exit;done; exit 1; }'
+#set_ shcmd='{ for ff in $1;do sed -n "/^[^#]*=[ 	]*${2}[ 	]*$/{n;s/.*=[ 	]*//;p;}" "$ff" | env -i grep . && exit;done; exit 1; }'
 test -n "$db" -a -n "$chainf"              && set_ ver=`sh -c "$shcmd" sh "$chainf" $fl1` && set_ flv=$fl1
 test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sh -c "$shcmd" sh "$chainf" $fl2` && set_ flv=$fl2
 test -n "$db" -a -n "$chainf" -a -z "$ver" && set_ ver=`sh -c "$shcmd" sh "$chainf" $fl3` && set_ flv=$fl3

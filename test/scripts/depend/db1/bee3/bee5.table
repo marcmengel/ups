@@ -13,7 +13,7 @@ COMMON:
 
 ACTION=SETUP
 
-setupRequired("bee5 v4_0", no_ups_env)
+setupRequired("bee5 v4_0")
 
 
 END:

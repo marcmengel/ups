@@ -294,6 +294,7 @@ t_upstyp_product *upsfil_read_dir( const char * const ups_dir ) {
 	       upserr_add( UPS_NO_FILE, UPS_FATAL, namebuf );
 	    else
 	      upserr_add( UPS_OPEN_FILE, UPS_FATAL, namebuf );
+            closedir(dd);
 	    return 0;
 	  }
 	  P_VERB_s( 1, "Open file for read" );
@@ -309,6 +310,7 @@ t_upstyp_product *upsfil_read_dir( const char * const ups_dir ) {
     g_pd = 0;
     g_item_count = 0;
   }
+  closedir(dd);
 
   return g_pd;
 }
@@ -456,6 +458,7 @@ void write_journal_file( const void *key, void ** prod, void *cl )
 	      remove(g_subdir_buf);
 	   }
 	}
+        closedir(dd);
       }
 
       if (remove( key ) != 0)
@@ -658,8 +661,8 @@ int upsfil_write_file( t_upstyp_product * const prod_ptr,
 	      remove(g_subdir_buf);
 	 }
 	}
+      closedir(dd);
       }
-
     if (remove( ups_file ) != 0)
     {
       P_VERB_s( 1, "Removing file ERROR" );
@@ -708,6 +711,7 @@ int upsfil_write_file( t_upstyp_product * const prod_ptr,
 	      remove(g_subdir_buf);
 	 }
         }
+      closedir(dd);
       }
 
     if ( res == 0 )
@@ -726,6 +730,8 @@ int upsfil_write_file( t_upstyp_product * const prod_ptr,
   }
 
   if ( g_ifile == e_file_unknown ) {
+    if(g_fh) fclose(g_fh);
+    g_fh = 0;
     P_VERB_s( 1, "Unknown file type for writing" );
     upserr_vplace();
     upserr_add( UPS_UNKNOWN_FILETYPE, UPS_WARNING, g_pd->file ? g_pd->file : "(null)" );
@@ -767,6 +773,7 @@ int upsfil_write_file( t_upstyp_product * const prod_ptr,
     }
   }    
 
+  if(g_fh) (void) fclose( g_fh );
   g_fh = 0;
 
   return UPS_SUCCESS;

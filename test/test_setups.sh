@@ -39,6 +39,21 @@ test_current() {
    [ `ups list -aK+ ups | wc -l` = 1 ]
 }
 
+test_one_deep() {
+   rm $SETUPS_DIR/setups_layout
+   ups undeclare ups devel
+   mv $PRODUCTS/ups/devel/Linux+2 $PRODUCTS/ups/foo
+   rmdir $PRODUCTS/ups/devel
+   mv $PRODUCTS/ups/foo $PRODUCTS/ups/devel
+   ups declare -c -r $workdir/ups/devel -M ups -m ups.table ups devel -2 
+   ls -al $workdir
+   ups list -a 
+
+   [ -r $SETUPS_DIR/setups_layout ] &&
+   [ `ls -l $workdir/set* | wc -l` = 7 ] &&
+   [ `ups list -aK+ ups | wc -l` = 1 ]
+}
+
 test_no_current_action_bash() {
    ups list -aK+ ups
    ups declare -C -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
@@ -364,6 +379,7 @@ testsuite setups_suite \
 	-t teardown_test_db \
 	test_env   	\
 	test_current	\
+        test_one_deep   \
         test_expect_csh \
         test_expect_bash \
         test_expect_zsh \

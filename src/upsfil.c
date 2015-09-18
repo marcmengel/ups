@@ -251,7 +251,7 @@ without_colons( char *s ) {
         r++;
         s++;
     }
-    printf("%s\n", colonbuf);
+    /* printf("%s\n", colonbuf); */
     return colonbuf;
 }
 /*

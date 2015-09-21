@@ -135,7 +135,7 @@ centos_or_sl7()
 null_flavor=${1}
 
 # special case for null flavor
-if [[ "${null_flavor}" == "NULL" ]]
+if [ "${null_flavor}" = "NULL" ]
 then 
   echo "noarch"
   exit 0
@@ -154,9 +154,9 @@ plat=`uname -m`
 osname=undefined
 
 # Darwin is simple
-if [[ "${current_os}" == Darwin ]]
+if [ "${current_os}" = Darwin ]
 then
-  osname=d${uname -r | cut -d. -f 1}
+  osname=d$(uname -r | cut -f1 -d".")
   echo ${osname}-${plat}
   exit 0
 fi

@@ -126,6 +126,14 @@ int main(int argc, char *argv[])
       exit(1);
   }
 
+  if (argv[1] && (0 == strcmp(argv[1],"platform")) && (!argv[2] || 0 != strcmp(argv[2],"-?"))) {
+
+      /* ups platform is an external shell script */
+      argv[1] = "ups_platform.sh";
+      execvp( "ups_platform.sh", argv+1 );
+      exit(1);
+  }
+
   if (argv[1] && (strcmp(argv[1],"-?"))) {
     /* Figure out which command was entered */
     while (g_cmd_info[i].cmd) {

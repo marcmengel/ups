@@ -79,10 +79,10 @@ test -n "$db"        && eval set_ pdp=\"`sed -n '/^ *PROD_DIR_PREFIX/{s/.*= *//;
 # the following assumes VERSION immediately follows FLAVOR in the current.chain file
 set_ ver= flv= chainf=
 #note for next line: [t]csh "command substitution" will basically change '\n' to ' '. So, change '\n' before [t]csh gets the output. This "trick" is acceptable to bourne shells
-test                 -d "$db/ups/current.chain" && set_ chainf="`/bin/ls $db/ups/current.chain/* | tr '\n' '\003'`" #files can have spaces but not ETX
-test -z "$chainf" -a -f "$db/ups/current.chain" && set_ chainf="`echo $db/ups/current.chain | tr '\n' '\003'`"
+test                 -d "$db/ups/current.chain" && set_ chainf="`/bin/ls $db/ups/current.chain/* | tr '\012' '\003'`" #files can have spaces but not ETX
+test -z "$chainf" -a -f "$db/ups/current.chain" && set_ chainf="`echo $db/ups/current.chain | tr '\012' '\003'`"
 vecho_ "chain file(s) are: $chainf"
-set_ shcmd='$ECHO_ -n "$1" | tr '"'"'\003'"' '"'\n'"'"' | { while read ff;do sed -n "/^[^#]*=[ 	]*${2}[ 	]*$/{n;s/.*=[ 	]*//;p;}" "$ff" | env -i grep . && exit;done; exit 1; }'
+set_ shcmd='$ECHO_ -n "$1" | tr '"'"'\003'"' '"'\012'"'"' | { while read ff;do sed -n "/^[^#]*=[ 	]*${2}[ 	]*$/{n;s/.*=[ 	]*//;p;}" "$ff" | env -i grep . && exit;done; exit 1; }'
 # use next for no files w/" " for now - tcsh does not preserve line breaks in set_ chainf="`/bin/ls $db/ups/current.chain/*`"
 #set_ shcmd='{ for ff in $1;do sed -n "/^[^#]*=[ 	]*${2}[ 	]*$/{n;s/.*=[ 	]*//;p;}" "$ff" | env -i grep . && exit;done; exit 1; }'
 test -n "$db" -a -n "$chainf"              && set_ ver=`sh -c "$shcmd" sh "$chainf" $fl1` && set_ flv=$fl1
@@ -109,7 +109,7 @@ tnotnull prddir && test -z "$exe"  && nullout /bin/ls "$prddir/$flv/bin/ups" && 
 
 # from a page from Marc's playbook:
 setenv pdp "$pdp"; setenv db "$db"  # export these for the following command substitutions
-test -z "$exe"  && set_ ups_exe_l="`sh -c '/bin/ls -t $pdp/ups/*/bin/ups $pdp/ups/*/*/bin/ups 2>/dev/null' | tr '\n' ' '`"
+test -z "$exe"  && set_ ups_exe_l="`sh -c '/bin/ls -t $pdp/ups/*/bin/ups $pdp/ups/*/*/bin/ups 2>/dev/null' | tr '\012' ' '`"
 test -z "$exe"  && set_ exe=`/bin/sh -c 'for ff in '"false $ups_exe_l"';do $ff list -z$db -Kversion ups  >/dev/null 2>&1 && echo $ff && break;done'`
 
 test -z "$exe"  && set_ exe=`which ups`

@@ -104,6 +104,7 @@ EOF
        source  $workdir/setups
        ups list -aK+ ups
        [  \`ups list -aK+ ups | wc -l\` = 1  ]
+       exit $?
 EOF
 }
 
@@ -151,6 +152,7 @@ test_empty_csh() {
        source  $workdir/setups.csh
        ups list -aK+ ups
        [  \`ups list -aK+ ups | wc -l\` = 1  ]
+       exit $?
 EOF
 }
 
@@ -250,6 +252,7 @@ NEOF
        chmod +x $workdir/drink_me
        $workdir/drink_me
        [  \`$workdir/drink_me | wc -l\` = 1  ]
+       exit $?
 EOF
 }
 
@@ -292,6 +295,7 @@ test_triple_csh() {
        printenv
        ups list -aK+ ups
        [  \`ups list -aK+ ups | wc -l\` = 1  ]
+       exit $?
 EOF
 }
 
@@ -329,6 +333,7 @@ test_quiet_csh() {
        source  $workdir/setups.csh
        source  $workdir/setups.csh
        source  $workdir/setups.csh
+       exit $?
 EOF
    echo "output: "
    cat /tmp/out$$
@@ -358,6 +363,7 @@ test_local_PRODUCTS_csh() {
        source  $workdir/setups.csh
        ups list -aK+ ups
        [  \`ups list -aK+ ups | wc -l\` = 1  ]
+       exit $?
 EOF
 }
 
@@ -371,6 +377,41 @@ test_afs_products_sh() {
        . $workdir/setups.sh
        ups list -aK+ ups
        [  \`ups list -aK+ ups | wc -l\` -gt 10  ]
+EOF
+}
+
+test_override_hostname_file() {
+   ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2
+
+   echo "-H `ups flavor -4`" > $workdir/.upsfiles/ups_OVERRIDE.`hostname`
+
+   ls -l $workdir/.upsfiles
+
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/sh << EOF
+       printenv
+       set -x
+       . $workdir/setups.sh
+
+       ups list -aK+ ups
+       echo override is \$UPS_OVERRIDE
+       
+       [ "x\$UPS_OVERRIDE" != x  ]
+EOF
+}
+test_override_kvers_file() {
+   ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2   
+   echo "-H `ups flavor -4`" > $workdir/.upsfiles/ups_OVERRIDE.`uname -r | cut -d. -f 1-2`
+   ls -l $workdir/.upsfiles
+
+   env -i PATH=/bin:/usr/bin HOME=$HOME /bin/sh << EOF
+       printenv
+       set -x
+       . $workdir/setups.sh
+       ups list -aK+ ups
+       echo override is \$UPS_OVERRIDE
+       env | grep OVERRIDE
+       
+       [ "x\$UPS_OVERRIDE" != x  ]
 EOF
 }
 
@@ -402,7 +443,9 @@ testsuite setups_suite \
         test_quiet_csh  \
         test_local_PRODUCTS_sh \
         test_local_PRODUCTS_csh \
-        test_afs_products_sh
+        test_afs_products_sh \
+        test_override_hostname_file \
+        test_override_kvers_file 
 
 setups_suite "$@"
 

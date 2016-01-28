@@ -35,7 +35,7 @@ test $UPS_SHELL = csh && eval 'set _underscore=`echo $_underscore | sed -e "s/so
 
 : $_underscore
 
-s_setenv SETUPS_SAVE  nosuch
+s_setenv SETUPS_SAVE  /scratch/mengel/co/cd/erupt/test/../ups/setups
 
 # 
 # our first guess of where we are is in $_underscore
@@ -95,6 +95,21 @@ expr "$PRODUCTS" : "${UPS_THIS_DB}" > /dev/null || \
 : ------
 : $PRODUCTS
 : ------
+
+#
+# set UPS_OVERRIDE based on $PRODUCTS/.upsfiles/
+#
+s_setenv UPS_OVERRIDE_FILE /dev/null
+
+test -r $UPS_THIS_DB/.upsfiles/ups_OVERRIDE.`hostname` && \
+	s_setenv UPS_OVERRIDE_FILE $UPS_THIS_DB/.upsfiles/ups_OVERRIDE.`hostname` 
+
+test -r $UPS_THIS_DB/.upsfiles/ups_OVERRIDE.`uname -r | cut -d. -f 1-2` && \
+	s_setenv UPS_OVERRIDE_FILE $UPS_THIS_DB/.upsfiles/ups_OVERRIDE.`uname -r | cut -d. -f 1-2`
+
+s_setenv UPS_OVERRIDE "`cat $UPS_OVERRIDE_FILE`"
+
+s_unsetenv UPS_OVERRIDE_FILE
 
 # if UPS_DIR is already set, clean up & bail
 #   in this case, we don't do anything to PRODUCTS except

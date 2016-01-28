@@ -56,3 +56,6 @@ upstst_exist
 echo "======================================================================"
 echo "Testing -B flag"
 upstst_Bflag
+echo "======================================================================"
+echo "Testing ignoring editor temp files"
+upstst_edittmp

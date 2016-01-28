@@ -281,7 +281,7 @@ t_upstyp_product *upsfil_read_dir( const char * const ups_dir ) {
 
   if ( g_pd ) {       
     while (dd && 0 != (de = readdir(dd))) {
-       if (de->d_name[0] != '.') {
+       if (de->d_name[0] != '#' && de->d_name[0] != '.' && de->d_name[strlen(de->d_name)-1] != '~' && 0 != strcmp(de->d_name, "CVS")) {
           count = count + 1;
 	  namebuf[dlen] = 0;
 	  strcat(namebuf, de->d_name);
@@ -453,7 +453,7 @@ void write_journal_file( const void *key, void ** prod, void *cl )
       if (0 == res && S_ISDIR(statbuf.st_mode)) {
 	dd = opendir(key);
 	while (dd && 0 != (de = readdir(dd))) {
-	   if (de->d_name[0] != '.') {
+           if (de->d_name[0] != '#' && de->d_name[0] != '.' && de->d_name[strlen(de->d_name)-1] != '~'&& 0 != strcmp(de->d_name, "CVS")) {
 	      sprintf(g_subdir_buf, "%s/%s", (char *)key, de->d_name);
 	      remove(g_subdir_buf);
 	   }
@@ -656,7 +656,7 @@ int upsfil_write_file( t_upstyp_product * const prod_ptr,
     if (0 == res && S_ISDIR(statbuf.st_mode)) {
       dd = opendir(ups_file);
       while (dd && 0 != (de = readdir(dd))) {
-	   if (de->d_name[0] != '.') {
+           if (de->d_name[0] != '#' && de->d_name[0] != '.' && de->d_name[strlen(de->d_name)-1] != '~'&& 0 != strcmp(de->d_name, "CVS")) {
 	      sprintf(g_subdir_buf, "%s/%s", ups_file, de->d_name);
 	      remove(g_subdir_buf);
 	 }
@@ -706,7 +706,7 @@ int upsfil_write_file( t_upstyp_product * const prod_ptr,
     if (0 == res && S_ISDIR(statbuf.st_mode)) {
       dd = opendir(ups_file);
       while (dd && 0 != (de = readdir(dd))) {
-	   if (de->d_name[0] != '.') {
+           if (de->d_name[0] != '#' && de->d_name[0] != '.' && de->d_name[strlen(de->d_name)-1] != '~'&& 0 != strcmp(de->d_name, "CVS")) {
 	      sprintf(g_subdir_buf, "%s/%s", ups_file, de->d_name);
 	      remove(g_subdir_buf);
 	 }

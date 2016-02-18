@@ -55,7 +55,7 @@ EOF
 	    vm = v;
 
 	if ( not os.environ.has_key(s) or None == re.search(p+' '+vm,os.environ.get(s,''))):
-	    if os.environ.has_key(s):
+	    if os.environ.has_key(s) and os.environ[s] != "":
 		self.unsetup(p)
 	    self.setup(p + ' ' + v)
 	    sys.argv.insert(0, os.environ['PYTHON_DIR']+'/bin/python')

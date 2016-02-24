@@ -35,7 +35,7 @@ test $UPS_SHELL = csh && eval 'set _underscore=`echo $_underscore | sed -e "s/so
 
 : $_underscore
 
-s_setenv SETUPS_SAVE  /scratch/mengel/co/cd/erupt/test/../ups/setups
+s_setenv SETUPS_SAVE  nosuch
 
 # 
 # our first guess of where we are is in $_underscore

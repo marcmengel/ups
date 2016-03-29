@@ -1,4 +1,5 @@
 import os
+import os.path
 import re
 import sys
 
@@ -6,7 +7,8 @@ import sys
 class setups:
     def __init__(self):
 	os.environ['UPS_SHELL'] = "sh"
-	f = os.popen( '. ${Setups_Home}/setups.sh; echo os.environ\\[\\"UPS_DIR\\"\\]=\\"$UPS_DIR\\"; echo os.environ\\[\\"PRODUCTS\\"\\]=\\"$PRODUCTS\\"; echo os.environ\\[\\"SETUP_UPS\\"\\]=\\"$SETUP_UPS\\"')
+        sdir=os.path.dirname(__file__)
+	f = os.popen( '. %s/setups.sh; echo os.environ\\[\\"UPS_DIR\\"\\]=\\"$UPS_DIR\\"; echo os.environ\\[\\"PRODUCTS\\"\\]=\\"$PRODUCTS\\"; echo os.environ\\[\\"SETUP_UPS\\"\\]=\\"$SETUP_UPS\\"' % sdir)
 	exec f.read()
 	f.close()
 
@@ -31,6 +33,8 @@ cat <<'EOF' | python
 import os
 import re
 for v in os.environ.keys():
+    if v.find('()') > 0:
+        continue
     fix= re.sub( "\'", "\\'", os.environ[v])
     print "os.environ['"+v+"'] = '" + fix + "'" 
 EOF
@@ -55,14 +59,14 @@ EOF
 	    vm = v;
 
 	if ( not os.environ.has_key(s) or None == re.search(p+' '+vm,os.environ.get(s,''))):
-	    if os.environ.has_key(s) and os.environ[s] != "":
+	    if os.environ.has_key(s) and environ[s] != '':
 		self.unsetup(p)
 	    self.setup(p + ' ' + v)
 	    sys.argv.insert(0, os.environ['PYTHON_DIR']+'/bin/python')
 	    os.execve( os.environ['PYTHON_DIR']+'/bin/python', sys.argv, os.environ )
 
     def ups(self, *args):
-        f = os.popen( os.environ['UPS_DIR'] + '/bin/ups ' + string.join(args))
+        f = os.popen( os.environ['UPS_DIR'] + '/bin/ups ' + ' '.join(args))
         res = f.read()
         f.close()
         return res

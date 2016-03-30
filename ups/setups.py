@@ -10,6 +10,7 @@ class setups:
         sdir=os.path.dirname(__file__)
 	f = os.popen( '. %s/setups.sh; echo os.environ\\[\\"UPS_DIR\\"\\]=\\"$UPS_DIR\\"; echo os.environ\\[\\"PRODUCTS\\"\\]=\\"$PRODUCTS\\"; echo os.environ\\[\\"SETUP_UPS\\"\\]=\\"$SETUP_UPS\\"' % sdir)
 	exec f.read()
+        os.environ['PATH'] = "%s/bin:%s" %(os.environ['UPS_DIR'],os.environ['PATH'])
 	f.close()
 
     def setup(self, arg):
@@ -24,6 +25,9 @@ class setups:
 	filename = f.read()
 	filename = filename[0:-1]
 	f.close()
+
+        if filename.find('_fail') > 0:
+            return
 
 	setup = open(filename,"a")
 	setup.write(
@@ -41,11 +45,11 @@ EOF
 	    ''')
 	setup.close()
 
-	f = os.popen("/bin/sh " + filename)
+	f = os.popen("/bin/sh -c '. " + filename + "'")
 	c1 = f.read()
 	f.close()
 	c1 = re.sub( '(?s).*--------------cut here-------------', '', c1)
-	os.environ = {}
+	#os.environ = {}
 	exec c1
 
     def use_python(self,v):

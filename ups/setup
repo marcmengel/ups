@@ -107,7 +107,7 @@ vecho_ "prddir=$prddir"
 tnotnull prddir && nullout /bin/ls "$prddir/bin/ups"      && set_ exe="$prddir/bin/ups"      || set_ exe=
 tnotnull prddir && test -z "$exe"  && nullout /bin/ls "$prddir/$flv/bin/ups" && set_ exe="$prddir/$flv/bin/ups"
 
-# from a page from Marc's playbook:
+# from a page from Marc's playbook: (find an executable)
 setenv pdp "$pdp"; setenv db "$db"  # export these for the following command substitutions
 test -z "$exe"  && set_ ups_exe_l="`sh -c '/bin/ls -t $pdp/ups/*/bin/ups $pdp/ups/*/*/bin/ups 2>/dev/null' | tr '\012' ' '`"
 test -z "$exe"  && set_ exe=`/bin/sh -c 'for ff in '"false $ups_exe_l"';do $ff list -z$db -Kversion ups  >/dev/null 2>&1 && echo $ff && break;done'`
@@ -115,9 +115,14 @@ test -z "$exe"  && set_ exe=`/bin/sh -c 'for ff in '"false $ups_exe_l"';do $ff l
 test -z "$exe"  && set_ exe=`which ups`
 test -z "$exe"  && echo "ERROR: did not find ups binary" || vecho_ "using ups exe=$exe"
 
-tnotnull PRODUCTS && set_ products="$PRODUCTS" || set_ products="$db"; expr ":${products}:" : ".*:${db}:" >/dev/null && set_ allready=yes || set_ allready=no
-test $allready = no -a -n "$db" && set_ products="${db}:$products"
+# prepare a "products" variable that is to be used for PRODUCTS, taking into account any existing PRODUCTS variable
+tnotnull PRODUCTS && set_ products="$PRODUCTS" || set_ products="$db"; expr ":${products}:" : ".*:${db}:" >/dev/null && set_ already=yes || set_ already=no
+test $already = no -a -n "$db" && set_ products="${db}:$products"
+
+# if there is an existing UPS_DIR, strip references to if from PATH and unset. Basically, unsetup an existing ups version
 tnotnull UPS_DIR && eval setenv PATH \"`echo ":${PATH}:" | sed -e "s|:${UPS_DIR}/*bin:|:|" -e 's|^:||;s|:$||'`\"; unsetenv_ SETUP_UPS UPS_DIR
+
+# prepare and then setup the version of ups found here (using the exe found herein)
                   test -f "$db/ups_OVERRIDE.`hostname`"     && set_ ovr_="$db/ups_OVERRIDE.`hostname`"     && eval setenv UPS_OVERRIDE \"`cat "$ovr_"`\"
 test -n prddir && test -f "$prddir/ups_OVERRIDE.`hostname`" && set_ ovr_="$prddir/ups_OVERRIDE.`hostname`" && eval setenv UPS_OVERRIDE \"`cat "$ovr_"`\"
 test -n "$exe" && setenv PRODUCTS "$products" && source `"$exe" setup ups $ver`
@@ -125,5 +130,5 @@ test -n "$exe" && setenv PRODUCTS "$products" && source `"$exe" setup ups $ver`
 test -n "$exe" && test -f "$db/setup.initial" && source "$db/setup.initial"
 
 test "$ss" = csh && unalias tnotnull nullout set_ vecho_ unsetenv_
-unset ss sts msg db me os os_rev1 os_rev2 mach libc1 libc2 b64 fl1 fl2 fl3 fl4 fl5 fl6 fl7 fl8 pdp ver flv chainf prddir prdbin exe products olddb ups_exe_l
+unset ss sts msg db me os os_rev1 os_rev2 mach libc1 libc2 b64 fl1 fl2 fl3 fl4 fl5 fl6 fl7 fl8 pdp ver flv chainf prddir prdbin exe products already olddb ups_exe_l
 unset set_ setenv unsetenv_ tnotnull source nullout ovr_ vecho_ shcmdpwd shcmd ECHO_

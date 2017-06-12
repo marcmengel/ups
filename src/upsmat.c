@@ -242,6 +242,49 @@ static int g_ugo_version = 0;
       minst_list = upslst_first(tmp_list);                               \
     }
 
+
+
+int
+linux_flavor_cmp(const char *s1, const char *s2) {
+
+     upsver_mes(MATVLEVEL, "%s linux_flavor_cmp: flavor1 %s flavor2 %s\n", VPREFIX, s1, s2);
+
+     /* basically strcmp() but ignoring text between + and - */
+
+     if (!s1 || !s2) {
+        return -1;
+     }
+     while( *s1 && *s2 ) {
+         if (*s1 == '+' && *s2 == '+' ) {
+            upsver_mes(MATVLEVEL, "%s linux_flavor_cmp: skipping +something\n", VPREFIX);
+            /* we hit a kernel version, skip it */
+            while ( *s1 && *s1 != '-') {
+                s1++;
+            }
+            while (*s2 && *s2 != '-') {
+                s2++;
+            }
+         }
+         if (*s1 != *s2) {
+            upsver_mes(MATVLEVEL, "%s linux_flavor_cmp: returning non-zero\n", VPREFIX);
+            return *s2 - *s1;
+         }
+         ++s1;
+         ++s2;
+    }
+    upsver_mes(MATVLEVEL, "%s linux_flavor_cmp: returning 0\n", VPREFIX);
+    return 0;
+}
+
+#define flavor_cmp linux_flavor_cmp
+/* 
+** #ifdef linux
+** #define flavor_cmp linux_flavor_cmp
+** #else
+** #define flavor_cmp strcmp
+** #endif
+*/
+
 /*
  * Definition of public functions.
  */
@@ -693,7 +736,7 @@ t_upslst_item *upsmat_match_with_instance(
       if (inst->version) {       /* make sure we have one */
 	if (! strcmp(a_instance->version, inst->version)) {
 	  /* they are the same version */
-	  if (! strcmp(a_instance->flavor, inst->flavor)) {
+	  if (! flavor_cmp(a_instance->flavor, inst->flavor)) {
 	    /* they have the same flavor */
 	    if (! strcmp(a_instance->qualifiers, inst->qualifiers)) {
 	      /* they have same qualifiers, we found a match, return it */
@@ -1301,8 +1344,10 @@ static int get_instance(const t_upslst_item * const a_read_instances,
       for (tmp_list = (t_upslst_item *)a_read_instances; tmp_list ;
 	   tmp_list = tmp_list->next) {
 	instance = (t_upstyp_instance *)(tmp_list->data);
-	if (want_all_f || (! strcmp(instance->flavor, flavor))) {
+        upsver_mes(MATVLEVEL, "inst flavor %s\n", instance->flavor);
+	if (want_all_f || (! flavor_cmp(instance->flavor, flavor))) {
 	  /* They do - now compare the qualifiers */
+          upsver_mes(MATVLEVEL, "Found flavor...\n");
 	  if (want_all_q || (! strcmp(instance->qualifiers, quals))) {
 	    /* They do. Save the instances in the order they came in. */
             upsver_mes(MATVLEVEL, "Found one!\n");

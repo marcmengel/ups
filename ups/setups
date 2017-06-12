@@ -24,6 +24,9 @@ echo $?argv | grep argv > /dev/null && \
   eval 's_setenv() { eval $1=\"$2\"; export $1; }; s_setenv UPS_SHELL sh; s_unsetenv() { unset $1; }; s_source() { . $1; }; s_bail="return"' || \
   eval 'alias s_setenv setenv; setenv UPS_SHELL csh; alias s_source source; alias s_unsetenv unsetenv; set s_bail="goto endlabel"' 
 
+# check if there is room in TMPDIR... if not, use $HOME
+sh -c 'set : `df -P ${TMPDIR:-/tmp} | tail -1`;[ "$6" = "100%" ];' && \
+   export TMPDIR=$HOME
 
 : $_underscore 
 

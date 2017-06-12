@@ -308,6 +308,10 @@ int main(int argc, char *argv[])
 
       if (UPS_ERROR != UPS_SUCCESS) {
 	rstatus = 1;                   /* return an error to the user */
+	switch (g_cmd_info[i].cmd_index) {
+        case e_setup:
+            (void) fprintf(stderr, "Error encountered when setting up product: %s\n", command_line->ugo_product );
+        }
 	break;
       } else if ((g_cmd_info[i].cmd_index == e_exist) && (! mproduct_list) &&
 		 !command_line->ugo_help) {

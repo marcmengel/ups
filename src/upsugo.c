@@ -341,7 +341,7 @@ static char reqchainbuf[512];
 #define case_U case 'U': uc->ugo_U = 1; set_value (uc->ugo_upsdir , "U")
 
 #define case_dot case '.': \
-         {char cwdbuf[PATH_MAX]; \
+         {static char cwdbuf[PATH_MAX]; \
          uc->ugo_dot = 1; \
          uc->ugo_r = 1; uc->ugo_M = 1; uc->ugo_m = 1; \
          uc->ugo_productdir = strcpy(upsmem_malloc(strlen(getcwd(cwdbuf,PATH_MAX))),cwdbuf) ; \

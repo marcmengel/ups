@@ -23,9 +23,10 @@ class setups:
 
 	f = os.popen(cmd)
 	filename = f.read()
-	filename = filename[0:-1]
+	filename = filename.strip()
 	f.close()
 
+        # if its a setups_fail file, just give up
         if filename.find('_fail') > 0:
             return
 
@@ -66,8 +67,8 @@ EOF
 	    if os.environ.has_key(s) and environ[s] != '':
 		self.unsetup(p)
 	    self.setup(p + ' ' + v)
-	    sys.argv.insert(0, os.environ['PYTHON_DIR']+'/bin/python')
-	    os.execve( os.environ['PYTHON_DIR']+'/bin/python', sys.argv, os.environ )
+	    sys.argv.insert(0, os.environ.get('PYTHON_DIR','/usr')+'/bin/python')
+	    os.execve( os.environ.get('PYTHON_DIR','usr')+'/bin/python', sys.argv, os.environ )
 
     def ups(self, *args):
         f = os.popen( os.environ['UPS_DIR'] + '/bin/ups ' + ' '.join(args))

@@ -2102,7 +2102,7 @@ check_setup_clash(t_upsugo_command *new_ugo ) {
         if (p1 && p2 ) {
            P_VERB_s_s_s(3, "comparing qualifiers: ",(char *)(p1->data), (char *)(p2->data));
 	   if ( 0 != upsutl_stricmp( p1->data, p2->data )) {
-	       upserr_vplace();
+	       upserr_vplace(); 
 	       upserr_add( UPS_SETUP_CONFLICT, UPS_FATAL, new_ugo->ugo_product, "qualifiers", p1->data, p2->data  );
                res = 1;
 	   }

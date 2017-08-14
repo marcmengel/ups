@@ -169,28 +169,28 @@ ups_append_lsb_release(char *buf) {
    FILE *pF;
    char *line, linebuf[512];
    char *pos, *pos2;
-   pF = popen("lsb_release --id --release", "r");
+   pF = popen("lsb_release --id --release 2>/dev/null", "r");
    if (!pF) {
       return;
    }
    line = fgets(linebuf, 512, pF);
-   if (line[strlen(line)-1] == '\n') {
-      line[strlen(line)-1] = 0;
-   }
    if (!line) {
       return;
    } 
+   if (line[strlen(line)-1] == '\n') {
+      line[strlen(line)-1] = 0;
+   }
    pos = index(line,':');
    strcat(buf, "-");
    strcat(buf, pos + 2);
 
    line = fgets(linebuf, 512, pF);
-   if (line[strlen(line)-1] == '\n') {
-      line[strlen(line)-1] = 0;
-   }
    if (!line) {
       return;
    } 
+   if (line[strlen(line)-1] == '\n') {
+      line[strlen(line)-1] = 0;
+   }
    pos = index(line,':');
    pos2 = index(pos,'.');
    if (!pos || !pos2) {

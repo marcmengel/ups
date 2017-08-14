@@ -104,6 +104,7 @@ flavor_sub(struct ups_command * uc)
    char *flavor;
    t_upslst_item *l_ptr;
    t_upslst_item *copy_osname = 0;
+   int k;
 
    for ( l_ptr = upslst_first(uc->ugo_osname); 
 	       l_ptr; l_ptr = l_ptr->next) {
@@ -113,15 +114,18 @@ flavor_sub(struct ups_command * uc)
         uc->ugo_flavor = upslst_add(uc->ugo_flavor,addr);
         copy_osname = upslst_add(copy_osname,addr2);
    }
+   for (k = 0; k < 5; k++) {
+      /* handle up to 5 layers of dashed flavor parts */
    for ( l_ptr = upslst_first(copy_osname); 
 	       l_ptr; l_ptr = l_ptr->next) {
        flavor = l_ptr->data;
-   if ((loc = strrchr(flavor,'-')))
+     if ((loc = strrchr(flavor,'-')))
       { *loc = 0;
         addr=upsutl_str_create(flavor,' ');
         upsver_mes(3,"%sAdding flavor %s to flavor list\n",UPSUGO,addr);
         uc->ugo_flavor = upslst_add(uc->ugo_flavor,addr);
       }
+   }
    }
    found1 = 1;
    while (found1) {

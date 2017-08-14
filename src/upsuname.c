@@ -4,6 +4,8 @@
 #include <string.h>
 #include <ctype.h>
 #include "upsuname.h"
+#include <strings.h>
+#include <stdio.h>
 
 #ifdef __sgi
 extern char *strdup(const char *);
@@ -161,6 +163,47 @@ ups_64bit_check() {
   ups_append_MACHINE(buf);
   return (buf[0] == '6' && buf[1] == '4');
 }
+
+void
+ups_append_lsb_release(char *buf) {
+   FILE *pF;
+   char *line, linebuf[512];
+   char *pos, *pos2;
+   pF = popen("lsb_release --id --release", "r");
+   if (!pF) {
+      return;
+   }
+   line = fgets(linebuf, 512, pF);
+   if (line[strlen(line)-1] == '\n') {
+      line[strlen(line)-1] = 0;
+   }
+   if (!line) {
+      return;
+   } 
+   pos = index(line,':');
+   strcat(buf, "-");
+   strcat(buf, pos + 2);
+
+   line = fgets(linebuf, 512, pF);
+   if (line[strlen(line)-1] == '\n') {
+      line[strlen(line)-1] = 0;
+   }
+   if (!line) {
+      return;
+   } 
+   pos = index(line,':');
+   pos2 = index(pos,'.');
+   if (!pos || !pos2) {
+      return;
+   }
+   *pos2 = 0;
+   strcat(buf, "-");
+   strcat(buf, pos + 2);
+   strcat(buf, "-");
+   strcat(buf, pos2 + 1);
+   pclose(pF);
+}
+
 void
 ups_append_release(char *buf) 
 {
@@ -206,7 +249,9 @@ ups_append_release(char *buf)
 #endif
 #endif
    (void) strcat(buf,baseuname.release);     /* add in release */
+   (void) ups_append_lsb_release(buf);  
 }
+
 
 /*
 ** just thinking about this for now...

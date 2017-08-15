@@ -165,14 +165,20 @@ ups_64bit_check() {
 }
 
 char *abbrev(char *line) {
+     int limit = 16;
      static char buf[16], *out = buf;
+     
      while( *line ) {
         while(*line && *line == ' ')
             line++;
+        if (strncmp(line,"Scientific Linux", 15) == 0)
+            limit = 2;
+        if (strncmp(line,"release", 7) == 0)
+            break;
         *(out++) = tolower(*line);
         while(*line && *line != ' ')
             line++;
-        if (out - buf > 1) {
+        if (out - buf >= limit) {
            *out++ = 0;
            break;
         }
@@ -217,7 +223,7 @@ ups_append_lsb_release(char *buf) {
       return;
    }
    *pos2 = 0;
-   strcat(buf, "-");
+   /* strcat(buf, "-"); */
    strcat(buf, pos);
    strcat(buf, "-");
    strcat(buf, pos2 + 1);

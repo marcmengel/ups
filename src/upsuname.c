@@ -171,11 +171,16 @@ char *abbrev(char *line) {
      while( *line ) {
         while(*line && *line == ' ')
             line++;
-        /* stop when we hit the "release" in "Foo Silly Linux release x.y" */
-        if (strncmp(line,"release", 7) == 0)
+        /* 
+         *stop when we hit the "release" in "Foo Silly Linux release x.y" 
+         * or a version number as in "Linux Mint 12 Lisa" 
+         */
+        if (strncmp(line,"release", 7) == 0 || isdigit(*line))
             break;
-        /* some platforms have variations we ignore by setting 
- *         a length limit on the abbreviation */
+        /* 
+         *some platforms have variations we ignore by setting 
+         * a length limit on the abbreviation 
+         */
         if (strncmp(line,"Scientific Linux", 15) == 0)
             limit = 2;
         if (strncmp(line,"Red Hat", 7) == 0)

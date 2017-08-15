@@ -164,12 +164,28 @@ ups_64bit_check() {
   return (buf[0] == '6' && buf[1] == '4');
 }
 
+char *abbrev(char *line) {
+     static char buf[16], *out = buf;
+     while( *line ) {
+        while(*line && *line == ' ')
+            line++;
+        *(out++) = tolower(*line);
+        while(*line && *line != ' ')
+            line++;
+        if (out - buf > 1) {
+           *out++ = 0;
+           break;
+        }
+     }
+     return buf;
+}
+
 void
 ups_append_lsb_release(char *buf) {
    FILE *pF;
    char *line, linebuf[512];
    char *pos, *pos2;
-   pF = popen("lsb_release --id --release 2>/dev/null", "r");
+   pF = popen("lsb_release -d -r 2>/dev/null", "r");
    if (!pF) {
       return;
    }
@@ -180,9 +196,11 @@ ups_append_lsb_release(char *buf) {
    if (line[strlen(line)-1] == '\n') {
       line[strlen(line)-1] = 0;
    }
-   pos = index(line,':');
+   pos = index(line,':')+1;
+   while (*pos == ' ' || *pos == '\t')
+      ++pos;
    strcat(buf, "-");
-   strcat(buf, pos + 2);
+   strcat(buf, abbrev(pos));
 
    line = fgets(linebuf, 512, pF);
    if (!line) {
@@ -191,14 +209,16 @@ ups_append_lsb_release(char *buf) {
    if (line[strlen(line)-1] == '\n') {
       line[strlen(line)-1] = 0;
    }
-   pos = index(line,':');
+   pos = index(line,':')+1;
+   while (*pos == ' ' || *pos == '\t')
+      ++pos;
    pos2 = index(pos,'.');
    if (!pos || !pos2) {
       return;
    }
    *pos2 = 0;
    strcat(buf, "-");
-   strcat(buf, pos + 2);
+   strcat(buf, pos);
    strcat(buf, "-");
    strcat(buf, pos2 + 1);
    pclose(pF);

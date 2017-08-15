@@ -171,10 +171,15 @@ char *abbrev(char *line) {
      while( *line ) {
         while(*line && *line == ' ')
             line++;
-        if (strncmp(line,"Scientific Linux", 15) == 0)
-            limit = 2;
+        /* stop when we hit the "release" in "Foo Silly Linux release x.y" */
         if (strncmp(line,"release", 7) == 0)
             break;
+        /* some platforms have variations we ignore by setting 
+ *         a length limit on the abbreviation */
+        if (strncmp(line,"Scientific Linux", 15) == 0)
+            limit = 2;
+        if (strncmp(line,"Red Hat", 7) == 0)
+            limit = 4;
         *(out++) = tolower(*line);
         while(*line && *line != ' ')
             line++;

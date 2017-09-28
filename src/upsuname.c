@@ -16,18 +16,13 @@ extern char *getenv(const char *);
 
 char **
 ups_have_flavor_override() {
-    static char **res = 0;
-    static char *parts[4] = {0,0,0,0};
+    char **res = 0;
+    char *parts[4] = {0,0,0,0};
     char *override;
     char *scan;
     extern char *getenv();
 
-    if (res) { 		
-	/* we've been here before... */
-        return res;
-    }
     if ( 0 != (override = getenv("UPS_OVERRIDE")) ) {
-
 
 	scan = strdup(override);
 	while( isspace(*scan) && *scan ) {
@@ -294,7 +289,7 @@ ups_append_release(char *buf)
 */
 char *
 ups_get_default_quals() {
-   char **p;
+   char **p = 0;
 
    if (0 != (p = ups_have_flavor_override()) && p[1] ) {
 	return p[1];

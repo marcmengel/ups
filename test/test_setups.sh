@@ -30,12 +30,15 @@ test_env() {
 test_current() {
    rm $SETUPS_DIR/setups_layout
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2 
-
    ls -al $workdir
    ups list -a 
 
+   ls $SETUPS_DIR
+   echo "workdir/set.." `ls -l $workdir/set* | wc -l` 
+   echo "count ups" `ups list -aK+ ups | wc -l` 
+
    [ -r $SETUPS_DIR/setups_layout ] &&
-   [ `ls -l $workdir/set* | wc -l` = 7 ] &&
+   [ `ls -l $workdir/set* | wc -l` = 8 ] &&
    [ `ups list -aK+ ups | wc -l` = 1 ]
 }
 
@@ -49,8 +52,12 @@ test_one_deep() {
    ls -al $workdir
    ups list -a 
 
+   ls $SETUPS_DIR
+   echo "workdir/set.." `ls -l $workdir/set* | wc -l` 
+   echo "count ups" `ups list -aK+ ups | wc -l` 
+
    [ -r $SETUPS_DIR/setups_layout ] &&
-   [ `ls -l $workdir/set* | wc -l` = 7 ] &&
+   [ `ls -l $workdir/set* | wc -l` = 8 ] &&
    [ `ups list -aK+ ups | wc -l` = 1 ]
 }
 
@@ -380,6 +387,9 @@ test_afs_products_sh() {
 EOF
 }
 
+#
+# no longer used, since /afs/fnal.gov is gone now..
+#
 test_override_hostname_file() {
    ups declare -c -r $workdir/ups/devel/Linux+2 -M ups -m ups.table ups devel -2
 
@@ -443,7 +453,6 @@ testsuite setups_suite \
         test_quiet_csh  \
         test_local_PRODUCTS_sh \
         test_local_PRODUCTS_csh \
-        test_afs_products_sh \
         test_override_hostname_file \
         test_override_kvers_file 
 

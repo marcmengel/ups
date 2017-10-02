@@ -17,6 +17,7 @@ ccenv=""		# CCENV		Compilation environment
 cc=""			# CC		Compiler name
 cflags=""		# UPS_CFLAGS	C compiler flags
 dbg=""			# compile with debugger
+prof=""			# compile with profiler
 filter=""               # flag as to whether to use filterWarn
 mflags=""		# flags for the makefile
 opt=""			# compile with optimiser
@@ -97,6 +98,8 @@ for a in "$@" ; do
 		positional=-cflags;;
 	  -deb*|-DEB*)
 		dbg=1;;
+	  -prof*|-PROF*)
+		prof=1;;
 	  -i)
 	        insure=1;;
 	  -FULLOPT*|-fullopt*)
@@ -184,6 +187,10 @@ case $ccenv in
 		if [ "$dbg" != "" ]; then 
 			cflags="$cflags -g" 
 		fi
+		if [ "$prof" != "" ]; then 
+			cflags="$cflags -pg" 
+                        llibs="$llibs -pg"
+		fi
 		defs="$defs CCCHK=\"-Wall\""
 		;;
 	Linux)			
@@ -195,6 +202,10 @@ case $ccenv in
 		fi
 		if [ "$dbg" != "" ]; then 
 			cflags="$cflags -g" 
+		fi
+		if [ "$prof" != "" ]; then 
+			cflags="$cflags -pg" 
+                        llibs="$llibs -pg"
 		fi
 		defs="$defs CCCHK=\"-Wall\""
 		;;
@@ -208,6 +219,10 @@ case $ccenv in
 		if [ "$dbg" != "" ]; then 
 			cflags="$cflags -g" 
 		fi
+		if [ "$prof" != "" ]; then 
+			cflags="$cflags -pg" 
+                        llibs="$llibs -pg"
+		fi
 		defs="$defs CCCHK=\"-Wall\""
 		;;
 
@@ -220,6 +235,10 @@ case $ccenv in
 		if [ "$dbg" != "" ]; then 
 			cflags="$cflags -g" 
 		fi
+		if [ "$prof" != "" ]; then 
+			cflags="$cflags -pg" 
+                        llibs="$llibs -pg"
+		fi
 		defs="$defs CCCHK=\"-Wall\""
 		;;
 	CYGWIN*)			# Running cygwin32 under Windows NT
@@ -230,6 +249,10 @@ case $ccenv in
 		fi
 		if [ "$dbg" != "" ]; then 
 			cflags="$cflags -g" 
+		fi
+		if [ "$prof" != "" ]; then 
+			cflags="$cflags -pg" 
+                        llibs="$llibs -pg"
 		fi
 		defs="$defs CCCHK=\"-Wall\""
                 llibs="-lcygwin"
@@ -294,10 +317,18 @@ case $ccenv in
 				cflags="$cflags -g3"
 				dbg=""
 			fi
+		        if [ "$prof" != "" ]; then 
+		    	    cflags="$cflags -pg" 
+                            llibs="$llibs -pg"
+		        fi
 		fi
 		if [ "$dbg" != "" ]; then 
 			cflags="$cflags -g"; 
 		fi
+                if [ "$prof" != "" ]; then 
+                    cflags="$cflags -pg" 
+                    llibs="$llibs -pg"
+                fi
 		;;
 
 	osf1|OSF1)			# DEC's OSF1
@@ -328,6 +359,10 @@ case $ccenv in
 		if [ "$dbg" != "" ]; then 
 			cflags="$cflags -g" 
 		fi
+                if [ "$prof" != "" ]; then 
+                    cflags="$cflags -pg" 
+                    llibs="$llibs -pg"
+                fi
 #		defs="$defs CCCHK=\"-D_POSIX_SOURCE\""
 # This is fix for AIX+4 DjF ugly but so are you...;)
 defs="$defs CCCHK=\"-D_POSIX_SOURCE -D_NETINET_IN_H_ -D_H_NETDB\""

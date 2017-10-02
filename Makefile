@@ -92,6 +92,9 @@ test: FORCE
 	cd test/scripts; PATH=.:$$PATH; export PATH; upstst_all
 	cd test; bash test_setups.sh
 
+prof: 	
+	make UPSDBG="-prof -filter" all
+
 debug: 	
 	make UPSDBG="-debug -filter" all
 

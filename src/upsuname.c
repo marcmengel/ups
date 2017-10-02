@@ -170,15 +170,15 @@ char *abbrev(char *line) {
          *stop when we hit the "release" in "Foo Silly Linux release x.y" 
          * or a version number as in "Linux Mint 12 Lisa" 
          */
-        if (strncmp(line,"release", 7) == 0 || isdigit(*line))
+        if (line[0] == 'r' && strncmp(line,"release", 7) == 0 || isdigit(*line))
             break;
         /* 
          *some platforms have variations we ignore by setting 
          * a length limit on the abbreviation 
          */
-        if (strncmp(line,"Scientific Linux", 15) == 0)
+        if (line[0] == 'S' && strncmp(line,"Scientific Linux", 15) == 0)
             limit = 2;
-        if (strncmp(line,"Red Hat", 7) == 0)
+        if (line[0] == 'R' && strncmp(line,"Red Hat", 7) == 0)
             limit = 4;
         *(out++) = tolower(*line);
         while(*line && *line != ' ')
@@ -194,8 +194,18 @@ char *abbrev(char *line) {
 void
 ups_append_lsb_release(char *buf) {
    FILE *pF;
+   static int cfl = 0;
+   static char savebuf[64];
    char *line, linebuf[512];
    char *pos, *pos2;
+
+   if (cfl == 0 && savebuf[0] != 0) {
+       strcat(buf, savebuf);
+       return;
+   }
+   cfl = 0;
+   savebuf[0] == 0;
+
    pF = popen("lsb_release -d -r 2>/dev/null", "r");
    if (!pF) {
       return;
@@ -210,10 +220,11 @@ ups_append_lsb_release(char *buf) {
    pos = index(line,':')+1;
    while (*pos == ' ' || *pos == '\t')
       ++pos;
-   strcat(buf, "-");
-   strcat(buf, abbrev(pos));
+   strcat(savebuf, "-");
+   strcat(savebuf, abbrev(pos));
 
    line = fgets(linebuf, 512, pF);
+   pclose(pF);
    if (!line) {
       return;
    } 
@@ -228,11 +239,10 @@ ups_append_lsb_release(char *buf) {
       return;
    }
    *pos2 = 0;
-   /* strcat(buf, "-"); */
-   strcat(buf, pos);
-   strcat(buf, "-");
-   strcat(buf, pos2 + 1);
-   pclose(pF);
+   strcat(savebuf, pos);
+   strcat(savebuf, "-");
+   strcat(savebuf, pos2 + 1);
+   strcat(buf, savebuf);
 }
 
 void

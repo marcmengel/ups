@@ -193,11 +193,15 @@ char *abbrev(char *line) {
 
 void
 ups_append_lsb_release(char *buf) {
+
+#ifdef linux
+
    FILE *pF;
-   static int cfl = 0;
-   static char savebuf[64];
+   static int cfl = 0;          /* check word -- is savebuf sane? */
+   static char savebuf[64];     /* cached result */
    char *line, linebuf[512];
    char *pos, *pos2;
+
 
    if (cfl == 0 && savebuf[0] != 0) {
        strcat(buf, savebuf);
@@ -243,6 +247,8 @@ ups_append_lsb_release(char *buf) {
    strcat(savebuf, "-");
    strcat(savebuf, pos2 + 1);
    strcat(buf, savebuf);
+#endif
+   return;
 }
 
 void

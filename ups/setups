@@ -110,7 +110,7 @@ test -r $UPS_THIS_DB/.upsfiles/ups_OVERRIDE.`hostname` && \
 test -r $UPS_THIS_DB/.upsfiles/ups_OVERRIDE.`uname -r | cut -d. -f 1-2` && \
 	s_setenv UPS_OVERRIDE_FILE $UPS_THIS_DB/.upsfiles/ups_OVERRIDE.`uname -r | cut -d. -f 1-2`
 
-s_setenv UPS_OVERRIDE "`cat $UPS_OVERRIDE_FILE`"
+test -r "$UPS_OVERRIDE_FILE" && s_setenv UPS_OVERRIDE "`cat $UPS_OVERRIDE_FILE`"
 
 s_unsetenv UPS_OVERRIDE_FILE
 

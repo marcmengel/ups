@@ -244,8 +244,13 @@ static int g_ugo_version = 0;
 
 
 
+static const char linuxstr[] = "Linux";
+
 int
 linux_flavor_cmp(const char *s1, const char *s2) {
+     int linuxflag=0;
+     int missflag =0;
+     const char *ls = linuxstr;
 
      upsver_mes(MATVLEVEL, "%s linux_flavor_cmp: flavor1 %s flavor2 %s\n", VPREFIX, s1, s2);
 
@@ -255,7 +260,19 @@ linux_flavor_cmp(const char *s1, const char *s2) {
         return -1;
      }
      while( *s1 && *s2 ) {
-         if (*s1 == '+' && *s2 == '+' ) {
+
+         /* also match "Linux" string incrementally.. */
+         if (!missflag && *s1 == *ls) {
+             ls++;
+             if (0 == *ls) {
+                /* we got to the end and didn't miss any... */
+                linuxflag = 1;
+             }
+         } else {
+             missflag = 1;
+         }
+
+         if (linuxflag && *s1 == '+' && *s2 == '+' ) {
             upsver_mes(MATVLEVEL, "%s linux_flavor_cmp: skipping +something\n", VPREFIX);
             /* we hit a kernel version, skip it */
             while ( *s1 && *s1 != '-') {

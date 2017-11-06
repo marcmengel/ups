@@ -7,6 +7,8 @@
 #include <stdlib.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <pwd.h>
+#include <limits.h>
 
 static char *command = "<Unknown>";
 
@@ -136,6 +138,40 @@ char *field, *test;
 	return 1;
     }
     return 0;
+}
+
+int
+exp_stat(name, psb) 
+char *name; struct stat *psb;
+{
+   static char replbuf[PATH_MAX];
+   struct passwd *pw;
+   char *psl;
+   /* try to expand ~/ or ~user/ */
+   if (name && name[0] == '~') {
+       psl = strchr(name, '/');
+       if (psl == name+1 || (psl == 0 && name[1] ==0)) {
+           strcpy(replbuf, getenv("HOME"));
+           if (psl) {
+               strcat(replbuf, psl);
+           }
+           name = replbuf;
+       } else {
+           if (psl) {
+              *psl = 0;
+           }
+           pw = getpwnam(name+1);
+           if( pw && pw->pw_dir ) {
+               strcpy(replbuf, pw->pw_dir);
+               if( psl ) {
+                  *psl = '/';
+                   strcat(replbuf, psl);
+               }
+               name = replbuf;
+           }
+       }
+   }
+   return stat(name,psb);
 }
 
 main(argc,argv,envp)
@@ -426,7 +462,7 @@ char **envp;
 	    current = current -> next) {
 	    next = current->next;
 	    sb.st_mode = -1;
-	    if(stat(current->value,&sb) ||
+	    if(exp_stat(current->value,&sb) ||
 	       (sb.st_mode & S_IFMT) != S_IFDIR) {
 		if(previous) {
 		    previous->next = current->next;

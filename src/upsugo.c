@@ -64,11 +64,17 @@ int UPS_NEED_DB=1;
 
 static void
 expand_flavorlist(struct ups_command * uc) {
-  int n;
-  char *addr;
-  t_upslst_item *new_flavor = 0;
-  t_upslst_item *l_ptr = 0;
+   int n;
+   char *addr;
+   t_upslst_item *new_flavor = 0;
+   t_upslst_item *l_ptr = 0;
   
+   if (uc->ugo_B) {
+        /* for -B, do not expand the flavor list with sub-numbers, we only
+         * want exact matches
+         */
+        return;
+   }
    for ( l_ptr = upslst_first(uc->ugo_flavor); l_ptr; l_ptr = l_ptr->next) {
     addr=upsutl_str_create(l_ptr->data,' ');   
     upsver_mes(3,"%sExamining flavor %s from flavor list\n",UPSUGO,addr);

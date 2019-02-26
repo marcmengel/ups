@@ -7,8 +7,7 @@
 # It's off by one, so do a : command first...
 # 
 echo $_ > /dev/null
-: $_ 
-test $?shell$_ != 1$_ >/dev/null && _underscore="$_"
+# : $_ 
 test $?shell = 1 && set _underscore=`echo $_`
 
 #
@@ -51,7 +50,7 @@ test "x$SETUPS_GREP" = x && s_setenv SETUPS_GREP /dev/null
 #
 # if $SETUPS_FILE wasn't found and we have a SETUPS_SAVE, take that value
 #
-grep SETUPS_FILE $SETUPS_GREP > /dev/null || test -r "$SETUPS_SAVE" && grep SETUPS_FILE $SETUPS_GREP > /dev/null || grep SETUPS_FILE $SETUPS_SAVE > /dev/null &&grep SETUPS_FILE $SETUPS_GREP > /dev/null || s_setenv SETUPS_FILE "$SETUPS_SAVE"
+grep SETUPS_FILE $SETUPS_GREP > /dev/null || eval 'test -r "$SETUPS_SAVE" && grep SETUPS_FILE $SETUPS_SAVE > /dev/null && s_setenv SETUPS_FILE "$SETUPS_SAVE"'
 
 test "x$SETUPS_FILE" = x && echo "setups: failed to find myself"
 

@@ -25,7 +25,7 @@ test "$ss" = csh && alias set_ set && alias vecho_ 'if ($?vv == 1) echo \!*' || 
 test "$ss" =  sh && eval 'set_() { sts=$?;for xx in "$@";do var=`expr "$xx" : "\([^=]*\)"`;val=`/bin/echo "$xx" | sed -e "1s/^[^=]*=//;s/'"'/'"'\"'"'"'\"'"'/g"'"`;eval "$var='"'"'$val'"'"'";done;return $sts; }'
 test "$ss" =  sh && eval 'setenv() { export $1;eval "$1=\"\${2-}\""; }; s_source() { file__=$1; shift; . $file__; sts=$?; unset file__;return $sts; }; unsetenv_() { unset "$@"; }'
 test "$ss" =  sh && eval 'tnotnull() { eval "test -n \"\${$1-}\""; }'                                   && eval 'nullout() { "$@" >/dev/null 2>&1; }'
-test "$ss" = csh && alias tnotnull "eval '"'test $?'"\!* -eq 1'       && eval '"'test -n "$'"\!*"'"'"'" && alias nullout "\!* >& /dev/null" && env 'alias unsetenv_ unsetenv; alias s_source source'
+test "$ss" = csh && alias tnotnull "eval '"'test $?'"\!* -eq 1'       && eval '"'test -n "$'"\!*"'"'"'" && alias nullout "\!* >& /dev/null" && eval 'alias unsetenv_ unsetenv; alias s_source source'
 
 # I need an echo that understands "-n" but has the extended escape sequences (i.e '\n')
 # turned of by default (i.e "-e" is need in order for '\n' to be interpreted).

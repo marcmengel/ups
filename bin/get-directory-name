@@ -1,0 +1,261 @@
+#!/bin/bash
+
+# usage: get-directory-name <os|platform|subdir|debug|platinfo> [qualifier] [flavor]
+
+# bash string manipulation: http://tldp.org/LDP/abs/html/string-manipulation.html 
+
+default_names ()
+{
+      OSnum1=`uname -r | cut -f1 -d"."`
+      OSnum2=`uname -r | cut -f2 -d"."`
+      OS=${OS1}${OSnum1}${OSnum2}
+}
+
+check_with_lsb_release ()
+{
+   if [ "$(lsb_release -ds | cut  -f1 -d" ")" = "Ubuntu" ]
+   then
+      OS1=u
+      OSnum=`lsb_release -rs | cut -f1 -d"."`
+      OS=${OS1}${OSnum}
+      plat=`uname -m`
+   elif [ "$(lsb_release -is)" = "LinuxMint" ]
+   then
+      # Mint is a Ubuntu variant, but they go to great pains to hide that
+      # and their release numbering does not match the Ubuntu release numbering
+      OS1=mint
+      OSnum=`lsb_release -rs`
+      OS=${OS1}${OSnum}
+      plat=`uname -m`
+   elif [ ${OS1} = "Linux" ]
+   then
+      OSnum=`lsb_release -rs | cut -f1 -d"."`
+      OS=${OS1}${OSnum}
+      if [ "${result}" = "debug" ]
+      then
+          ##echo "entering lsb_release loop with ${subdir}"
+	  lsb_release -a
+	  ##echo
+      fi
+      # Scientific Linux - slf should work
+      if [ "$(lsb_release -d | cut  -f3 -d" ")" = "SL" ]
+      then
+	 OS=slf${OSnum}
+      # Scientific Linux Fermi
+      elif [ "$(lsb_release -d | cut  -f3 -d" ")" = "SLF" ]
+      then
+	 OS=slf${OSnum}
+      #
+      elif [ "$(lsb_release -is)" = "ScientificFermi" ]
+      then
+	 OS=slf${OSnum}
+      # pretend that SL6 is the same as SLF6
+      elif [ "$(lsb_release -is)" = "Scientific" ]
+      then
+	 OS=slf${OSnum}
+      # pretend that CentOS is SLF
+      elif [ "$(lsb_release -is)" = "CentOS" ]
+      then
+	 OS=slf${OSnum}
+      # SUSE Linux
+      elif [ "$(lsb_release -is)" = "SUSE LINUX" ]
+      then
+	 OS=su${OSnum}
+      # pretend that RedHatEnterpriseServer is SLF
+      elif [ "$(lsb_release -is)" = "RedHatEnterpriseServer" ]
+      then
+	 OS=slf${OSnum}
+      # Scientific Linux CERN
+      elif [ "$(lsb_release -d | cut  -f4 -d" ")" = "SLC" ]
+      then
+	 OS=slf${OSnum}
+      elif [ "$(lsb_release -d | cut  -f4 -d" ")" = "LTS" ]
+      then
+	 OS=slf${OSnum}
+      # unrecognized - pretend that this is SLF
+      else
+	 OS=slf${OSnum}
+      fi
+   fi
+}
+
+check_linux ()
+{
+   # found on CentOS/Redhat 6 and 7
+   if [ -e /etc/system-release-cpe ]
+   then
+      OSnum=`cat /etc/system-release-cpe | cut -f5 -d":" |  cut -f1 -d"."`
+   elif [ -e /etc/redhat-release ]
+   then
+      # CentOS 7
+      if [ "$(cat /etc/redhat-release | cut  -f1 -d" ")" = "CentOS" ]
+      then
+         OSnum=`cat /etc/redhat-release | cut -f4 -d" " |  cut -f1 -d"."`
+      # SLF 6
+      elif [ "$(cat /etc/redhat-release | cut  -f3 -d" ")" = "Fermi" ]
+      then
+         OSnum=`cat /etc/redhat-release | cut -f5 -d" " |  cut -f1 -d"."`
+      # SLC 6
+      elif [ "$(cat /etc/redhat-release | cut  -f4 -d" ")" = "SLC" ]
+      then
+         OSnum=`cat /etc/redhat-release | cut -f6 -d" " |  cut -f1 -d"."`
+      elif [ "$(cat /etc/redhat-release | cut  -f3 -d" ")" = "SLF" ]
+      then
+         OSnum=`cat /etc/redhat-release | cut -f5 -d" " |  cut -f1 -d"."`
+      # SL 7
+      elif [ "$(cat /etc/redhat-release | cut  -f1 -d" ")" = "Scientific" ]
+      then
+         OSnum=`cat /etc/redhat-release | cut -f4 -d" " |  cut -f1 -d"."`
+      else
+         OSnum=`cat /etc/redhat-release | cut -f5 -d" " |  cut -f1 -d"."`
+      fi
+      OS=slf${OSnum}
+   else
+      default_names
+   fi
+}
+
+check_further ()
+{
+    if [ -e /usr/bin/lsb_release ]
+    then
+       check_with_lsb_release
+    elif [ ${OS1} = "Linux" ]
+    then
+       check_linux
+    else
+       default_names
+    fi
+}
+
+
+translate_ups_flavor ()
+{
+   # as of ups v6, all that matters is glibc
+   if [  "${flvr_glibc}" = "2.17" ]
+   then
+      OS=slf7
+   elif [ "${flvr_glibc}" = "2.12" ]
+   then
+      OS=slf6
+   elif [  "${flvr_glibc}" = "2.5" ]
+   then
+      OS=slf5
+   elif [  "${flvr_glibc}" = "2.23" ]
+   then
+      OS=u16
+   elif [  "${flvr_glibc}" = "2.19" ]
+   then
+      OS=u14
+   else
+      check_further
+   fi
+}
+
+### execution starts here
+
+result=${1}
+qual=${2//:/.}  # replace : with .
+flvr=${3}
+
+if [[ -n "${CET_PLATINFO}" ]]; then
+  # Unpack.
+  IFS=:
+  declare -a platinfo=( ${CET_PLATINFO} )
+  unset IFS
+fi
+
+#if we did not ask for platinfo, make sure that the cached array has 3 elements
+if [[ "${result}" != platinfo ]] && (( ${#platinfo[@]} == 3 )); then
+  # Set from stored.
+  flvr="${platinfo[0]}"
+  OS="${platinfo[1]}"
+  plat="${platinfo[2]}"
+else
+  OS1=`uname`
+  if [ "${OS1}" = "Darwin" ]
+  then
+     plat=`uname -m`
+  else
+     plat=`uname -p`
+  fi
+
+  if [ "${result}" = "debug" ]
+  then
+    echo 
+    echo "get-directory-name debug: incoming UPS variables"
+    echo "UPS_PROD_FLAVOR: ${UPS_PROD_FLAVOR}"
+    echo "UPS_DIR: ${UPS_DIR}"
+    env | grep UPS | sort
+    echo 
+  fi
+
+  # if ups is available, we can can translate the ups flavor
+  if [ -z "${flvr}" ]; then
+    # Were we called with UPS_ENV from a table file?
+    if [ -n "${UPS_PROD_FLAVOR}" ]; then
+      flvr=${UPS_PROD_FLAVOR}
+    elif [ -n "${UPS_DIR}" ]; then  # UPS is known.
+      # set the ups shell in case we have been called from tcsh...
+      UPS_SHELL=sh
+      source `${UPS_DIR}/bin/ups setup ${SETUP_UPS}`
+      flvr=`ups flavor -4`
+    fi
+  fi
+
+
+  # platform is driven by ups flavor at setup
+  if [ -n "${flvr}" ]
+  then
+    if [[ "${flvr}" =~ (Darwin(64bit)?\+[0-9]+)\..* ]]; then
+      # Never interested in finer detail for Darwin.
+      flvr=${BASH_REMATCH[1]}
+    fi
+    flvr_tmp=${flvr##*+}       # remove everything before the +
+    flvr_uname=${flvr_tmp%%-*} # remove everything after the -
+    flvr_glibc=${flvr_tmp#*-}  # remove everything before the -
+    flvr0=${flvr%%+*}          # remove everything after the +
+    if [ "${flvr0}" = "Linux64bit" ]
+    then
+        plat="x86_64"
+    fi
+    if [ "${flvr0}" = "Linuxppc" ]
+    then
+        plat="ppc"
+    fi
+  fi
+
+  if [ "${OS1}" = "Darwin" ]
+  then
+    OSnum=${flvr_tmp%%.*} # Faster, if set.
+    OS=d${OSnum:-`uname -r | cut -d. -f 1`} # Fallback
+  elif [ "${flvr0}" = "Linuxppc" ]
+  then
+    OS=slf5
+  elif  [[ -n "${flvr}" ]]
+  then
+    translate_ups_flavor
+  else
+    check_further
+  fi
+fi
+
+subdir=${OS}.${plat}${qual:+.${qual}}
+
+case ${result} in
+  "os" ) echo ${OS};;
+  "platform" ) echo ${plat};;
+  "platinfo") echo "${flvr}:${OS}:${plat}";;
+  "subdir" ) echo ${subdir};;
+  "debug" ) echo "debug output: os ${OS}"
+            echo "              platform ${plat}"
+            echo "              platinfo ${flvr}:${OS}:${plat}"
+	    echo "              subdir ${subdir}"
+	    echo "              flavor ${flvr}"
+          ;;
+  * ) echo "Unrecognized result request: ${result}" 1>&2
+      exit 1
+      ;;
+esac
+
+exit 0

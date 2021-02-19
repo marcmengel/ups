@@ -376,6 +376,7 @@ static t_upsugo_command *g_ugo_cmd = 0;
 
 /* this one, will hold the list of setuped products */
 static t_upslst_item *g_prod_done = 0;
+static t_upslst_item *g_prod_cycle = 0;
 
 /* this one, is a pointer to the top level action item from the command line */
 static t_upsact_item *g_act_itm;
@@ -669,6 +670,7 @@ t_upslst_item *upsact_get_dep( t_upsugo_command * const ugo_cmd,
   g_ugo_cmd = ugo_cmd;
   g_top_unsetup = 0;
   g_prod_done = 0;
+  g_prod_cycle = 0;
 
   if ( !ugo_cmd || !act_name )
     return 0;
@@ -1360,6 +1362,7 @@ t_upslst_item *next_cmd( t_upslst_item * const top_list,
 			 const char *const act_name,
 			 const char copt)
 {
+  static int rdepth = 0;
   t_upslst_item *l_cmd = 0;
   t_upsact_cmd *p_cmd = 0;
   char *p_line = 0;
@@ -1370,11 +1373,25 @@ t_upslst_item *next_cmd( t_upslst_item * const top_list,
   if ( !p_act_itm )
     return dep_list;
 
+  /* cycle check stuff -- if we see it and we're really deep in recursion
+   * we assume we're in a cyle and we mark it to skip out on later
+   */
+  if (is_prod_cycle(p_act_itm->ugo->ugo_product)) {
+      /* fprintf(stderr, "cycle detect: %s\n", p_act_itm->ugo->ugo_product); */
+      return dep_list;
+  }
+  if( rdepth > 20) {
+     g_prod_cycle = upslst_add( g_prod_cycle, p_act_itm->ugo);
+  }
+
+  rdepth++;
+
   i_act = upsact_action2enum( act_name );
 
   /* add product to list of products we have done */
 
   g_prod_done = upslst_add( g_prod_done, p_act_itm->ugo );
+
 
   if ( !p_act_itm->act ) {
     if ( copt == 'd' ) {
@@ -1559,6 +1576,7 @@ t_upslst_item *next_cmd( t_upslst_item * const top_list,
 	    if ((flag1 || flag2 == 1 ) &&  'c' == copt) {
                  P_VERB_s( 3, "Saw setup conflict...");
                  UPS_ERROR = UPS_SETUP_CONFLICT;
+                 rdepth--;
                  return 0; 
 	    }
             if (flag2 == 2) {
@@ -1683,6 +1701,7 @@ t_upslst_item *next_cmd( t_upslst_item * const top_list,
     }
   }
 
+  rdepth--;
   return dep_list;
 }
 
@@ -2140,10 +2159,12 @@ int is_prod_clash( const t_upsugo_command *const initial)
              }
              return 0;
          }
-	 upserr_vplace();
-	 upserr_add( UPS_DEP_CONFLICT, UPS_FATAL, initial->ugo_product, "versions", initial->ugo_version,  ((t_upsugo_command*)l_ptr->data)->ugo_version );
-         UPS_ERROR = UPS_DEP_CONFLICT;
-         return 1;
+         if (initial->ugo_version && ((t_upsugo_command*)l_ptr->data)->ugo_version) {
+	     upserr_vplace();
+	     upserr_add( UPS_DEP_CONFLICT, UPS_FATAL, initial->ugo_product, "versions", initial->ugo_version,  ((t_upsugo_command*)l_ptr->data)->ugo_version );
+             UPS_ERROR = UPS_DEP_CONFLICT;
+             return 1;
+         }
      }
   }
   return 0;      
@@ -2159,6 +2180,15 @@ int is_prod_done( const char *const prod_name )
   return 0;      
 }
 
+int is_prod_cycle( const char *const prod_name )
+{
+  t_upslst_item *l_ptr = upslst_first( g_prod_cycle );
+  for ( ; l_ptr; l_ptr = l_ptr->next ) {
+    if ( upsutl_stricmp( prod_name, ((t_upsugo_command*)l_ptr->data)->ugo_product ) == 0 )
+      return 1;
+  }
+  return 0;      
+}
 
 t_upsact_item *find_prod_name( t_upslst_item* const dep_list,
 				 const char *const prod_name )
@@ -2399,7 +2429,6 @@ t_upslst_item *reverse_command_list( t_upsact_item *const p_act_itm,
             if ( !elseflags[ifdepth] && i_cmd == e_endunless)
                i_cmd = e_endif;
            elseflags[ifdepth] = 0;
-           ifdepth--;
            if (ifdepth < 0)
               ifdepth = 0;
         }

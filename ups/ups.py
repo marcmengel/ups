@@ -1,4 +1,15 @@
 #!/usr/bin/env python
+from __future__ import unicode_literals
+from __future__ import print_function
+from __future__ import division
+from __future__ import absolute_import
+try:
+    from future import standard_library
+    standard_library.install_aliases()
+    from builtins import open
+    from builtins import object
+except:
+    pass
 import os
 import re
 import sys
@@ -82,7 +93,7 @@ class upsException(Exception):
     def __init__(self, msg):
         self.args = msg
     
-class UpsManager:
+class UpsManager(object):
     def __init__(self, setupsDir=DEFAULT_SETUPS_DIR):
 
         # initial setup of ups itself:

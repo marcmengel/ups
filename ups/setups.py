@@ -1,10 +1,23 @@
+from __future__ import unicode_literals
+from __future__ import print_function
+from __future__ import division
+from __future__ import absolute_import
+
+try:
+    from future import standard_library
+    standard_library.install_aliases()
+    from builtins import open
+    from builtins import object
+except:
+    pass
+
 import os
 import os.path
 import re
 import sys
 
 
-class setups:
+class setups(object):
     def __init__(self):
         os.environ['UPS_SHELL'] = "sh"
         sdir=os.path.dirname(__file__)
@@ -62,8 +75,8 @@ EOF
         else:
             vm = v;
 
-        if ( not os.environ.has_key(s) or None == re.search(p+' '+vm,os.environ.get(s,''))):
-            if os.environ.has_key(s) and environ[s] != '':
+        if ( not s in os.environ or None == re.search(p+' '+vm,os.environ.get(s,''))):
+            if s in os.environ and environ[s] != '':
                 self.unsetup(p)
             self.setup(p + ' ' + v)
             sys.argv.insert(0, os.environ.get('PYTHON_DIR','/usr')+'/bin/python')

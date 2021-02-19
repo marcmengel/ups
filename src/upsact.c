@@ -1371,10 +1371,7 @@ t_upslst_item *next_cmd( t_upslst_item * const top_list,
     return dep_list;
 
   i_act = upsact_action2enum( act_name );
-  if (is_prod_done( p_act_itm->ugo->ugo_product )) {
-     /* don't revisit done packages even if there are dep. cycles */
-     return 0;
-  }
+
   /* add product to list of products we have done */
 
   g_prod_done = upslst_add( g_prod_done, p_act_itm->ugo );

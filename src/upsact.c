@@ -1373,17 +1373,10 @@ t_upslst_item *next_cmd( t_upslst_item * const top_list,
   if ( !p_act_itm )
     return dep_list;
 
-  /* cycle check stuff -- if we see it and we're really deep in recursion
-   * we assume we're in a cyle and we mark it to skip out on later
-   */
-  if (is_prod_cycle(p_act_itm->ugo->ugo_product)) {
-      /* fprintf(stderr, "cycle detect: %s\n", p_act_itm->ugo->ugo_product); */
+
+  if (rdepth > 30) {
       return dep_list;
   }
-  if( rdepth > 20) {
-     g_prod_cycle = upslst_add( g_prod_cycle, p_act_itm->ugo);
-  }
-
   rdepth++;
 
   i_act = upsact_action2enum( act_name );
@@ -1392,13 +1385,12 @@ t_upslst_item *next_cmd( t_upslst_item * const top_list,
 
   g_prod_done = upslst_add( g_prod_done, p_act_itm->ugo );
 
-
   if ( !p_act_itm->act ) {
     if ( copt == 'd' ) {
-      
+      rdepth--;
       return dep_list;
-    }
-    else {
+
+    } else {
       
       /* if we don't have an action, take care of defaults cases, controlled by: 
 	 g_cmd_info.flags, g_cmd_info.uncmd_index and g_func_info.icmd_undo */
@@ -1406,6 +1398,7 @@ t_upslst_item *next_cmd( t_upslst_item * const top_list,
       if ( !(p_act_itm->act = new_default_action( p_act_itm, act_name, i_act )) ) {
 	P_VERB_s_s_s_s_s( 3, "Action(", act_name, ") for:", actitem2str( p_act_itm ),
 			  "(null)" );
+        rdepth--;
 	return dep_list;
       }
 
@@ -1547,6 +1540,7 @@ t_upslst_item *next_cmd( t_upslst_item * const top_list,
       if ( p_act_itm->ugo->ugo_R && !(i_cmd & 1) )
 	continue;
       
+
       /* get the ugo command */
 
       new_ugo = get_dependent( p_cmd, is_act_build, &unsetup_flag ); 
@@ -1671,8 +1665,20 @@ t_upslst_item *next_cmd( t_upslst_item * const top_list,
       new_act_itm->unsetup = unsetup_flag;
       new_act_itm->level = p_act_itm->level + 1;
       P_VERB_s_s( 3, "Adding dependency:", p_line );
+      /* cycle check stuff 
+       * this is where we get dependencies, so we need to keep a cycle
+       * check list so we don't spin...
+       */
+      if (is_prod_cycle(p_act_itm->ugo->ugo_product)) {
+          fprintf(stderr, "cycle detect: %s\n", p_act_itm->ugo->ugo_product); 
+          dump_prod_cycle();
+          return dep_list;
+      }
+      g_prod_cycle = upslst_add( g_prod_cycle, p_act_itm->ugo->ugo_product);
+
       dep_list = next_cmd( top_list, dep_list, new_act_itm, action_name, copt );
 
+      g_prod_cycle = upslst_delete( g_prod_cycle, p_act_itm->ugo->ugo_product, ' ');
       /* write out statistics info */
 
       if ((copt != 'd') && (new_act_itm->unsetup || (!(i_cmd & 2))))
@@ -2184,10 +2190,21 @@ int is_prod_cycle( const char *const prod_name )
 {
   t_upslst_item *l_ptr = upslst_first( g_prod_cycle );
   for ( ; l_ptr; l_ptr = l_ptr->next ) {
-    if ( upsutl_stricmp( prod_name, ((t_upsugo_command*)l_ptr->data)->ugo_product ) == 0 )
-      return 1;
+    if ( upsutl_stricmp( prod_name, ((char *)l_ptr->data)) == 0 )
+      if (l_ptr->next != 0) 
+          return 1;
   }
   return 0;      
+}
+
+void
+dump_prod_cycle() {
+  t_upslst_item *l_ptr = upslst_first( g_prod_cycle );
+  fprintf(stderr, "cycle list:");
+  for ( ; l_ptr; l_ptr = l_ptr->next ) {
+    fprintf(stderr, "'%s', ", ((char *)l_ptr->data));
+  }
+  fprintf(stderr, "\n");
 }
 
 t_upsact_item *find_prod_name( t_upslst_item* const dep_list,
@@ -2269,7 +2286,6 @@ t_upsact_item *copy_act_item( const t_upsact_item * const act_itm )
   /* (void) printf( "*** copy_act_item: incrementing a mat pointer %x\n",
 	  (unsigned long)act_itm->mat ); */
   upsmem_inc_refctr( act_itm->mat );
-
   /* the action pointer is original from a t_upstyp_product */     
   new_act_itm->act = act_itm->act;
 
@@ -2277,7 +2293,7 @@ t_upsact_item *copy_act_item( const t_upsact_item * const act_itm )
 
   return new_act_itm;
 }
-
+ 
 t_upsact_item *new_act_item( t_upsugo_command * const ugo_cmd,
 			     t_upstyp_matched_product *mat_prod,
 			     const int level,

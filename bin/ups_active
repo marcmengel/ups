@@ -6,6 +6,8 @@ printf( "Active ups products:\n");
 open(QL, "printenv | grep '^SETUP_' | grep -v SETUPS_DIR | sort |") || die "Failed: $!\n";
 while( $line = <QL> ) {
     chop($line);
+
+    $line =~ s/ -j$//;
     @words=split(/=/,$line);
     #print "$words[1]\n";
     @pl=split(/\s+/,$words[1]);

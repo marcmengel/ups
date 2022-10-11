@@ -3411,7 +3411,7 @@ static int sh_output_next_part(const FILE * const a_stream,
 /*      } */
     }
   }
-  if ((bit_bucket == 0)) bit_bucket ^= (long) a_exit_flag;
+  if (bit_bucket == 0) bit_bucket ^= (long) a_exit_flag;
   return(status);
 }
 

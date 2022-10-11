@@ -1541,7 +1541,7 @@ t_upsugo_command *upsugo_bldcmd(char * const cmdstr,char * const validopts)
        waddr=cmdstr;
        while ((waddr != 0) && (strlen(waddr) > 0))
              { if ((waddr = strchr(waddr,' ')) != 0) 
-                  { for( ; (*waddr == ' ') ; waddr++ ) ; }
+                  { for( ; *waddr == ' ' ; waddr++ ) ; }
                 count++;
              }
        count++;  /* add one more for the program who called */
@@ -1556,7 +1556,7 @@ t_upsugo_command *upsugo_bldcmd(char * const cmdstr,char * const validopts)
              argv[argc][length] = '\0';
              if ((waddr = strchr(waddr, ' ')) != 0) 
                 { waddr++;
-                  for( ; (*waddr == ' ') ; waddr++ ) ;
+                  for( ; *waddr == ' ' ; waddr++ ) ;
                 }
            }
      hold=ugo_commands;

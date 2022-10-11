@@ -303,14 +303,14 @@ minst_full_cmp ( const void * const d1, const void * const d2 )
   if (!a1 || !a2 || (long)d2 < 1000 ) {
      return a1 == 0 ?  -1 : 0;
   }
-  (0 == (res = upsutl_stricmp( a1->version->product, a2->version->product ))) &&
-  (0 == (res = upsutl_stricmp( a1->version->version, a2->version->version ))) &&
-  (0 == (res = upsutl_stricmp( a1->version->flavor, a2->version->flavor ))) &&
-  (0 == (res = upsutl_stricmp( a1->version->qualifiers, a2->version->qualifiers ))) &&
-  (0 == (res = upsutl_stricmp( a1->version->chain, a2->version->chain ))) &&
-  (0 == (res = upsutl_stricmp( a1->version->declarer, a2->version->declarer ))) &&
-  (0 == (res = upsutl_stricmp( a1->version->declared, a2->version->declared )));
-
+  (void) ((0 == (res = upsutl_stricmp( a1->version->product, a2->version->product ))) &&
+          (0 == (res = upsutl_stricmp( a1->version->version, a2->version->version ))) &&
+          (0 == (res = upsutl_stricmp( a1->version->flavor, a2->version->flavor ))) &&
+          (0 == (res = upsutl_stricmp( a1->version->qualifiers, a2->version->qualifiers ))) &&
+          (0 == (res = upsutl_stricmp( a1->version->chain, a2->version->chain ))) &&
+          (0 == (res = upsutl_stricmp( a1->version->declarer, a2->version->declarer ))) &&
+          (0 == (res = upsutl_stricmp( a1->version->declared, a2->version->declared ))));
+  
   return res;
 }
 
@@ -329,10 +329,10 @@ product_full_cmp ( const void * const d1, const void * const d2 )
   t_upstyp_product *a2 = (t_upstyp_product *)d2;
   int res;
 
-  (0 == (res = upsutl_stricmp( a1->product, a2->product ))) &&
-  (0 == (res = upsutl_stricmp( a1->version, a2->version ))) &&
-  (0 == (res = upsutl_stricmp( a1->chain, a2->chain ))) &&
-  (0 == (res = upsutl_stricmp( a1->ups_db_version, a2->ups_db_version )));
+  (void) ((0 == (res = upsutl_stricmp( a1->product, a2->product ))) &&
+          (0 == (res = upsutl_stricmp( a1->version, a2->version ))) &&
+          (0 == (res = upsutl_stricmp( a1->chain, a2->chain ))) &&
+          (0 == (res = upsutl_stricmp( a1->ups_db_version, a2->ups_db_version ))));
 
   return res;
 }

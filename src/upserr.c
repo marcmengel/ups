@@ -37,7 +37,7 @@ int UPS_ERROR = UPS_SUCCESS;    /* start out with no errors */
 int UPS_VERBOSE = 0;            /* start out not verbose */
 int UPS_VERIFY = 0;
 int g_ups_line = 0;
-char *g_ups_file = '\0';
+char *g_ups_file = "";
 
 /*
  * Declaration of private functions.

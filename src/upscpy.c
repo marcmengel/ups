@@ -252,13 +252,12 @@ void upscpy_man(UPSCPY_PARAMS)
                 if ((file = fopen(filename, "r")))
                 { upsver_mes(1,"%s: Copying man files\n","UPSCPY");
                   while((isspace((unsigned long )
-                        (c=(unsigned char )fgetc(file))))) ; 
-                  { if (c == FIRST_MAN_CHAR) 
+                                 (c=(unsigned char )fgetc(file)))));
+                  if (c == FIRST_MAN_CHAR) 
                     { COPY_FILES(filename, 
-                           a_db_info->config->man_target_dir, "man");
+                                 a_db_info->config->man_target_dir, "man");
                     }
-                    (void) fclose(file);
-                  }
+                  (void) fclose(file);
                 }
               }
             }

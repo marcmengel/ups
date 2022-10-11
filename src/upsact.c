@@ -1322,7 +1322,7 @@ t_upslst_item *next_top_prod( t_upslst_item * top_list,
 	new_act_itm = new_act_item( new_ugo, 0, 1, i_cmd, "setup");
 
       if ( !new_act_itm ) {
-	if ( i_cmd & 1 && ! i_cmd & 2 ) {
+	if ( i_cmd & 1 && ! (i_cmd & 2) ) {
 	  SET_PARSE_ERROR( p_line );
 	}
 	else {

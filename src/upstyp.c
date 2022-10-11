@@ -170,7 +170,7 @@ t_upstyp_matched_instance *ups_free_matched_instance(
       t_upslst_item * xchain_item = NULL;
   
       for (xchain_item = minst_ptr->xtra_chains ; xchain_item ;
-	   xchain_item = xchain_item->next); {
+	   xchain_item = xchain_item->next) {
 	(void) ups_free_instance((t_upstyp_instance *)xchain_item->data);
       }
     }

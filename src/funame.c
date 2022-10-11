@@ -35,8 +35,9 @@
 #ifdef USE_GETOPT_H
 #include <getopt.h>
 #else
-#include <stdlib.h>
+#include <unistd.h>
 #endif
+#include <stdlib.h>
 #include "upsuname.h"
 
 #ifdef VMS
@@ -415,7 +416,7 @@ char ** argv;
 		}
 		if (iflag)
 		{
-			if ( ipaddress != NULL)
+			if ( ipaddress != NULL )
 			{
 				if (space)
 					printf(" ");

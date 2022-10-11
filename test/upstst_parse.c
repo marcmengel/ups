@@ -208,7 +208,7 @@ for (srcIndex = dstIndex = 1; srcIndex < *argcPtr; )
 
       {
       if (infoPtr->key == NULL)  continue;
-      if (options && UPSTST_PARSE_EXACTMATCH)
+      if (options & UPSTST_PARSE_EXACTMATCH)
          {
          if (strcmp(infoPtr->key, curArg)) continue;
          }

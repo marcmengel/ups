@@ -170,7 +170,7 @@ char *abbrev(char *line) {
          *stop when we hit the "release" in "Foo Silly Linux release x.y" 
          * or a version number as in "Linux Mint 12 Lisa" 
          */
-        if (line[0] == 'r' && strncmp(line,"release", 7) == 0 || isdigit(*line))
+        if ((line[0] == 'r' && strncmp(line,"release", 7) == 0) || isdigit(*line))
             break;
         /* 
          *some platforms have variations we ignore by setting 

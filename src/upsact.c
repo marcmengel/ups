@@ -1376,7 +1376,7 @@ t_upslst_item *next_cmd( t_upslst_item * const top_list,
     return dep_list;
 
 
-  if (rdepth > 30) {
+  if (rdepth > 256) {
       return dep_list;
   }
   rdepth++;

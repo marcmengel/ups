@@ -416,7 +416,7 @@ char ** argv;
 		}
 		if (iflag)
 		{
-			if ( *ipaddress != '\0' )
+			if ( ipaddress != NULL && *ipaddress != '\0' )
 			{
 				if (space)
 					printf(" ");

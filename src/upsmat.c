@@ -286,8 +286,10 @@ linux_flavor_cmp(const char *s1, const char *s2) {
             upsver_mes(MATVLEVEL, "%s linux_flavor_cmp: returning non-zero\n", VPREFIX);
             return *s2 - *s1;
          }
-         ++s1;
-         ++s2;
+         if (*s1) 
+             ++s1;
+         if (*s2)
+             ++s2;
     }
     upsver_mes(MATVLEVEL, "%s linux_flavor_cmp: returning %d\n", VPREFIX, (*s2 - *s1));
     return *s2 - *s1;

@@ -685,3 +685,5 @@ upsutl.o: $(UPS_DIR)/inc/upsver.h
 upsver.o: upsver.c
 upsver.o: $(UPS_DIR)/inc/upserr.h
 upsver.o: $(UPS_DIR)/inc/upsver.h
+
+
